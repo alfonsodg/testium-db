@@ -1,0 +1,23 @@
+rule: python-no-requests-verify-false
+positive:
+  - name: get without certificate check
+    language: python
+    code: |
+      def fetch(url):
+          return requests.get(url, verify=False)
+  - name: post without certificate check
+    language: python
+    code: |
+      def publish(url, payload):
+          return requests.post(url, json=payload, verify=False)
+negative:
+  - name: get with the default check
+    language: python
+    code: |
+      def fetch(url):
+          return requests.get(url, timeout=10)
+  - name: post with the check kept on
+    language: python
+    code: |
+      def publish(url, payload):
+          return requests.post(url, json=payload, verify=True)

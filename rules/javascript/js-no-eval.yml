@@ -1,0 +1,17 @@
+id: js-no-eval
+title: Do not evaluate code at run time
+message: "Replace `eval` with a parser, a lookup table or an explicit function: evaluated code runs with every privilege of the process."
+severity: critical
+quality: security
+languages: [javascript]
+tags: [cwe-95, injection]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  pattern: eval($ARG)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-eval.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

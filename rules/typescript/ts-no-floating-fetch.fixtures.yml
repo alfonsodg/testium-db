@@ -1,0 +1,40 @@
+rule: ts-no-floating-fetch
+positive:
+  - name: a request started and forgotten
+    language: typescript
+    code: |
+      export function load(url: string): void {
+        fetch(url);
+      }
+  - name: a request chained with then and never handled
+    language: typescript
+    code: |
+      export function sync(url: string): void {
+        fetch(url).then((response) => response.json());
+      }
+negative:
+  - name: the request awaited
+    language: typescript
+    code: |
+      export async function load(url: string): Promise<void> {
+        await fetch(url);
+      }
+  - name: the request returned to the caller
+    language: typescript
+    code: |
+      export function load(url: string): Promise<Response> {
+        return fetch(url);
+      }
+  - name: the failure handled with catch
+    language: typescript
+    code: |
+      export function load(url: string, report: (error: unknown) => void): void {
+        fetch(url).catch((error) => report(error));
+      }
+  - name: the promise stored for later
+    language: typescript
+    code: |
+      export function load(url: string): Promise<Response> {
+        const pending = fetch(url);
+        return pending;
+      }

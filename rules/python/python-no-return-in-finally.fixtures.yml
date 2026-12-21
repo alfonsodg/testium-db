@@ -1,0 +1,37 @@
+rule: python-no-return-in-finally
+positive:
+  - name: return inside finally
+    language: python
+    code: |
+      def load(path):
+          try:
+              return read(path)
+          finally:
+              return None
+  - name: return after the cleanup in finally
+    language: python
+    code: |
+      def compute():
+          try:
+              value = work()
+          finally:
+              cleanup()
+              return value
+negative:
+  - name: cleanup only in finally
+    language: python
+    code: |
+      def load(path):
+          try:
+              return read(path)
+          finally:
+              cleanup()
+  - name: return in the except block
+    language: python
+    code: |
+      def load(path):
+          try:
+              value = read(path)
+          except OSError:
+              return None
+          return value

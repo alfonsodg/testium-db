@@ -1,0 +1,33 @@
+rule: js-no-loose-equality
+positive:
+  - name: a loose comparison with a number
+    language: javascript
+    code: |
+      export function ok(status) {
+        return status == 200;
+      }
+  - name: a loose inequality with a string
+    language: javascript
+    code: |
+      export function changed(value, expected) {
+        return value != expected;
+      }
+negative:
+  - name: a strict comparison
+    language: javascript
+    code: |
+      export function ok(status) {
+        return status === 200;
+      }
+  - name: a strict inequality
+    language: javascript
+    code: |
+      export function changed(value, expected) {
+        return value !== expected;
+      }
+  - name: the null check that is idiomatic on purpose
+    language: javascript
+    code: |
+      export function missing(value) {
+        return value == null;
+      }

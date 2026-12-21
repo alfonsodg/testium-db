@@ -1,0 +1,17 @@
+id: rust-no-identical-if-branches
+title: Identical branches of a conditional
+message: "Remove the duplicated branch or make the condition meaningful: both arms do the same thing, so the condition is dead weight."
+severity: minor
+quality: maintainability
+languages: [rust]
+tags: [duplicate]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  pattern: "if $COND { $BODY } else { $BODY }"
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-identical-if-branches.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

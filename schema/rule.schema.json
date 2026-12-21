@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:testium-db:schema:rule:1.0.0",
+  "title": "testium-db rule",
+  "description": "One rule of the catalogue: metadata, ast-grep core, provenance and licence. Unknown fields are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "message",
+    "severity",
+    "quality",
+    "languages",
+    "tags",
+    "effort",
+    "status",
+    "precision",
+    "rule",
+    "provenance"
+  ],
+  "properties": {
+    "id": {
+      "description": "Stable identifier, lowercase. It is also the file name.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-._][a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "title": {
+      "description": "One short line naming the problem.",
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "message": {
+      "description": "What the reader of a finding is told.",
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 500
+    },
+    "description": {
+      "description": "Longer explanation, optional.",
+      "type": "string",
+      "maxLength": 4000
+    },
+    "severity": {
+      "description": "How bad a finding is.",
+      "enum": ["blocker", "critical", "major", "minor", "info"]
+    },
+    "quality": {
+      "description": "Which property of the code the rule protects.",
+      "enum": ["security", "reliability", "maintainability", "performance"]
+    },
+    "languages": {
+      "description": "Languages the rule applies to; the first one is its primary language.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["rust", "python", "javascript", "typescript"]
+      }
+    },
+    "tags": {
+      "description": "Free tags such as `cwe-755`; may be empty.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$",
+        "maxLength": 64
+      }
+    },
+    "effort": {
+      "description": "Remediation effort: a whole number followed by m, h or d.",
+      "type": "string",
+      "pattern": "^[0-9]+[mhd]$"
+    },
+    "status": {
+      "description": "Lifecycle status of the rule.",
+      "enum": ["ready", "beta", "deprecated"]
+    },
+    "precision": {
+      "description": "Measured precision, filled by the precision programme; empty until then.",
+      "type": "string",
+      "maxLength": 200
+    },
+    "rule": {
+      "description": "ast-grep rule core: atomic, relational or composite. It is compiled by the fixture runner, not by this schema.",
+      "type": "object",
+      "minProperties": 1
+    },
+    "constraints": {
+      "description": "Metavariable constraints of the rule core.",
+      "type": "object"
+    },
+    "utils": {
+      "description": "Reusable sub-rules of the rule core.",
+      "type": "object"
+    },
+    "transform": {
+      "description": "Metavariable transformations of the rule core.",
+      "type": "object"
+    },
+    "overrides": {
+      "description": "Per-path overrides of the rule.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["paths"],
+        "properties": {
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "enabled": { "type": "boolean" },
+          "severity": {
+            "enum": ["blocker", "critical", "major", "minor", "info"]
+          }
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "description": "What makes the database auditable: where the rule comes from and under which licence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "author", "licence", "original"],
+      "properties": {
+        "source": {
+          "description": "Reference the rule comes from or is inspired by.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "author": {
+          "description": "Name or handle of the author of this text.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "licence": {
+          "description": "SPDX identifier of the rule text itself; checked against the allowlist by the licence gate.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "original": {
+          "description": "true when the text was written for this database, false when it derives from another source.",
+          "type": "boolean"
+        },
+        "source_licence": {
+          "description": "SPDX identifier of the source, required when `original` is false.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "notes": {
+          "description": "What changed with respect to the source, required when `original` is false.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

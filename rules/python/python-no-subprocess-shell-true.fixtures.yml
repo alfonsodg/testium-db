@@ -1,0 +1,23 @@
+rule: python-no-subprocess-shell-true
+positive:
+  - name: run with a shell
+    language: python
+    code: |
+      def archive(path):
+          subprocess.run("tar -czf out.tgz " + path, shell=True)
+  - name: check_output with a shell
+    language: python
+    code: |
+      def ping(host):
+          return subprocess.check_output(f"ping -c 1 {host}", shell=True)
+negative:
+  - name: argument list without a shell
+    language: python
+    code: |
+      def archive(path):
+          subprocess.run(["tar", "-czf", "out.tgz", path], check=True)
+  - name: check_output with an argument list
+    language: python
+    code: |
+      def ping(host):
+          return subprocess.check_output(["ping", "-c", "1", host])

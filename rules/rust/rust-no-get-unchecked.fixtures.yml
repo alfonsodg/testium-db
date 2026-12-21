@@ -1,0 +1,27 @@
+rule: rust-no-get-unchecked
+positive:
+  - name: unchecked read of a slice element
+    language: rust
+    code: |
+      fn first(values: &[u8]) -> u8 {
+          unsafe { values.get_unchecked(0) }
+      }
+  - name: unchecked write of a slice element
+    language: rust
+    code: |
+      fn reset(values: &mut [u8]) {
+          unsafe { values.get_unchecked_mut(0) = 0; }
+      }
+negative:
+  - name: the checked accessor
+    language: rust
+    code: |
+      fn first(values: &[u8]) -> Option<&u8> {
+          values.get(0)
+      }
+  - name: an iterator instead of an index
+    language: rust
+    code: |
+      fn first(values: &[u8]) -> Option<&u8> {
+          values.iter().next()
+      }

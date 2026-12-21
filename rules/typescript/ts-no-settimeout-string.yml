@@ -1,0 +1,24 @@
+id: ts-no-settimeout-string
+title: Do not pass source text to setTimeout or setInterval
+message: "Pass a function or a closure to the timer: a string is compiled and evaluated, exactly like `eval`."
+severity: major
+quality: security
+languages: [typescript]
+tags: [cwe-95, injection]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: setTimeout($HANDLER, $$$REST)
+    - pattern: setInterval($HANDLER, $$$REST)
+constraints:
+  HANDLER:
+    any:
+      - kind: string
+      - kind: template_string
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-settimeout-string.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,39 @@
+rule: rust-no-else-after-return
+positive:
+  - name: an else branch after an early return
+    language: rust
+    code: |
+      fn find(items: &[u8], target: u8) -> Option<usize> {
+          if items.is_empty() {
+              return None;
+          } else {
+              items.iter().position(|item| *item == target)
+          }
+      }
+  - name: an else branch on a single line
+    language: rust
+    code: |
+      fn check(value: u8) -> u8 {
+          if value == 0 { return 1; } else { value + 1 }
+      }
+negative:
+  - name: an early return without an else branch
+    language: rust
+    code: |
+      fn find(items: &[u8], target: u8) -> Option<usize> {
+          if items.is_empty() {
+              return None;
+          }
+          items.iter().position(|item| *item == target)
+      }
+  - name: the return sits in the else branch
+    language: rust
+    code: |
+      fn check(value: u8) -> u8 {
+          if value == 0 {
+              log::warn!("zero value");
+          } else {
+              return value + 1;
+          }
+          value
+      }

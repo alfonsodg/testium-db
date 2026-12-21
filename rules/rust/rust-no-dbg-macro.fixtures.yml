@@ -1,0 +1,31 @@
+rule: rust-no-dbg-macro
+positive:
+  - name: dbg wrapping a computed value
+    language: rust
+    code: |
+      fn total(items: &[u32]) -> u32 {
+          let sum = dbg!(items.iter().sum::<u32>());
+          sum
+      }
+  - name: dbg used as a statement
+    language: rust
+    code: |
+      fn run() {
+          dbg!("entering run");
+      }
+negative:
+  - name: a log statement instead of dbg
+    language: rust
+    code: |
+      fn total(items: &[u32]) -> u32 {
+          let sum: u32 = items.iter().sum();
+          log::debug!("total = {sum}");
+          sum
+      }
+  - name: the macro mentioned in a comment
+    language: rust
+    code: |
+      // dbg!(value) was removed before the review
+      fn run() {
+          log::debug!("entering run");
+      }

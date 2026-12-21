@@ -1,0 +1,29 @@
+rule: ts-no-new-function
+positive:
+  - name: function built from two source strings
+    language: typescript
+    code: |
+      export function makeDouble(): (value: number) => number {
+        return new Function("value", "return value * 2") as (value: number) => number;
+      }
+  - name: function built from a variable
+    language: typescript
+    code: |
+      export function compile(body: string): unknown {
+        return new Function(body);
+      }
+negative:
+  - name: a plain function expression
+    language: typescript
+    code: |
+      export function makeDouble(): (value: number) => number {
+        return function (value: number): number {
+          return value * 2;
+        };
+      }
+  - name: a constructor of another class
+    language: typescript
+    code: |
+      export function build(factory: new () => object): object {
+        return new factory();
+      }

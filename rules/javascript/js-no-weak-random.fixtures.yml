@@ -1,0 +1,33 @@
+rule: js-no-weak-random
+positive:
+  - name: a session token cut from a random number
+    language: javascript
+    code: |
+      export function newSessionToken() {
+        const token = Math.random().toString(36).slice(2);
+        return token;
+      }
+  - name: a nonce taken from a random number
+    language: javascript
+    code: |
+      export function newNonce() {
+        const nonce = Math.floor(Math.random() * 1000000).toString();
+        return nonce;
+      }
+negative:
+  - name: a token from the cryptographic generator
+    language: javascript
+    code: |
+      import { randomBytes } from "node:crypto";
+
+      export function newSessionToken() {
+        const token = randomBytes(32).toString("hex");
+        return token;
+      }
+  - name: a random index that is not a secret
+    language: javascript
+    code: |
+      export function pick(items) {
+        const randomIndex = Math.floor(Math.random() * items.length);
+        return items[randomIndex];
+      }

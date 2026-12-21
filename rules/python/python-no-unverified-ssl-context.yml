@@ -1,0 +1,17 @@
+id: python-no-unverified-ssl-context
+title: Do not create an unverified TLS context
+message: "Use `ssl.create_default_context()`: an unverified context accepts any certificate, so the connection can be read and rewritten by whoever sits in the middle."
+severity: major
+quality: security
+languages: [python]
+tags: [cwe-295, tls]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  pattern: ssl._create_unverified_context($$$ARGS)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-unverified-ssl-context.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

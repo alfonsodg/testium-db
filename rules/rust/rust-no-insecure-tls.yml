@@ -1,0 +1,19 @@
+id: rust-no-insecure-tls
+title: Certificate validation disabled
+message: "Keep the certificate checks on: accepting invalid certificates or hostnames removes the protection against a man in the middle."
+severity: critical
+quality: security
+languages: [rust]
+tags: [cwe-295]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: $CLIENT.danger_accept_invalid_certs(true)
+    - pattern: $CLIENT.danger_accept_invalid_hostnames(true)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-insecure-tls.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

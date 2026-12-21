@@ -1,0 +1,24 @@
+id: ts-no-tls-verify-disabled
+title: Do not disable the verification of the TLS certificate
+message: "Leave `rejectUnauthorized` at its default of `true` and trust the certificate authority of the environment: turning it off accepts any certificate, so the connection can be intercepted."
+severity: critical
+quality: security
+languages: [typescript]
+tags: [cwe-295, tls]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: pair
+    - has:
+        field: key
+        regex: '^[\x22\x27]?rejectUnauthorized[\x22\x27]?$'
+    - has:
+        field: value
+        regex: '^false$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-tls-verify-disabled.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

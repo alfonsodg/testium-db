@@ -1,0 +1,42 @@
+id: js-no-floating-fetch
+title: Do not leave a fetch promise unhandled
+message: "Await the request, return it, or attach a `catch` handler: a promise nobody observes rejects silently and the failure is lost."
+severity: major
+quality: reliability
+languages: [javascript]
+tags: [cwe-755, promises]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: fetch($$$ARGS)
+    - not:
+        inside:
+          kind: await_expression
+          stopBy: end
+    - not:
+        inside:
+          kind: return_statement
+          stopBy: end
+    - not:
+        inside:
+          kind: variable_declarator
+          stopBy: end
+    - not:
+        inside:
+          kind: assignment_expression
+          stopBy: end
+    - not:
+        inside:
+          pattern: void $EXPRESSION
+          stopBy: end
+    - not:
+        inside:
+          pattern: $PROMISE.catch($$$HANDLERS)
+          stopBy: end
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-floating-fetch.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

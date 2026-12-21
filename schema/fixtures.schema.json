@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:testium-db:schema:fixtures:1.0.0",
+  "title": "testium-db rule fixtures",
+  "description": "Cases that prove a rule still matches what it should and still ignores what it should not. At least two positive and two negative cases are required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rule", "positive", "negative"],
+  "properties": {
+    "rule": {
+      "description": "Identifier of the rule these fixtures belong to.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-._][a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "positive": {
+      "description": "Sources the rule must match at least once.",
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "negative": {
+      "description": "Sources the rule must not match at all.",
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "code"],
+      "properties": {
+        "name": {
+          "description": "Short name of the case, unique inside the file.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "description": "Language of the snippet; defaults to the primary language of the rule.",
+          "enum": ["rust", "python", "javascript", "typescript"]
+        },
+        "path": {
+          "description": "Path the snippet is pretended to come from; it selects the grammar variant (`.tsx` for TypeScript).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "code": {
+          "description": "The snippet itself; it must parse without errors.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

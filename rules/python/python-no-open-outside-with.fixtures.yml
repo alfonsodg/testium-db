@@ -1,0 +1,24 @@
+rule: python-no-open-outside-with
+positive:
+  - name: handle kept in a variable
+    language: python
+    code: |
+      def read(path):
+          handle = open(path)
+          return handle.read()
+  - name: file read in one expression
+    language: python
+    code: |
+      data = open("config.json").read()
+negative:
+  - name: handle managed by a with block
+    language: python
+    code: |
+      def read(path):
+          with open(path) as handle:
+              return handle.read()
+  - name: two handles managed by one with block
+    language: python
+    code: |
+      with open("a.txt") as first, open("b.txt") as second:
+          merge(first, second)

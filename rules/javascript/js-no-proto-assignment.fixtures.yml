@@ -1,0 +1,29 @@
+rule: js-no-proto-assignment
+positive:
+  - name: the prototype replaced through the property
+    language: javascript
+    code: |
+      export function merge(target, source) {
+        target.__proto__ = source;
+        return target;
+      }
+  - name: the prototype replaced through the key
+    language: javascript
+    code: |
+      export function apply(config, value) {
+        config["__proto__"] = value;
+        return config;
+      }
+negative:
+  - name: the prototype only read
+    language: javascript
+    code: |
+      export function protoOf(target) {
+        return Object.getPrototypeOf(target);
+      }
+  - name: the own properties copied into a fresh object
+    language: javascript
+    code: |
+      export function merge(target, source) {
+        return Object.assign({}, target, source);
+      }

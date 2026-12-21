@@ -1,0 +1,22 @@
+id: rust-no-weak-hash
+title: Broken hash function
+message: "Use SHA-256, BLAKE3 or another modern hash: MD5 and SHA-1 are broken for anything that must resist collisions."
+severity: major
+quality: security
+languages: [rust]
+tags: [cwe-328]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: md5::compute($$$ARGS)
+    - pattern: Md5::new()
+    - pattern: md5::Md5::new()
+    - pattern: Sha1::new()
+    - pattern: sha1::Sha1::new()
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-weak-hash.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

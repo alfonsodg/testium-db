@@ -1,0 +1,21 @@
+id: rust-no-unchecked-utf8
+title: Unchecked UTF-8 conversion
+message: "Use `String::from_utf8` or `str::from_utf8` and handle the error: unchecked bytes can carry invalid UTF-8 into every string operation."
+severity: major
+quality: security
+languages: [rust]
+tags: [cwe-838]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: String::from_utf8_unchecked($BYTES)
+    - pattern: str::from_utf8_unchecked($BYTES)
+    - pattern: std::string::String::from_utf8_unchecked($BYTES)
+    - pattern: std::str::from_utf8_unchecked($BYTES)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-unchecked-utf8.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

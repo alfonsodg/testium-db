@@ -1,0 +1,27 @@
+rule: rust-no-unchecked-utf8
+positive:
+  - name: bytes turned into a string without validation
+    language: rust
+    code: |
+      fn decode(bytes: Vec<u8>) -> String {
+          unsafe { String::from_utf8_unchecked(bytes) }
+      }
+  - name: bytes turned into a slice without validation
+    language: rust
+    code: |
+      fn view(buffer: &[u8]) -> &str {
+          unsafe { str::from_utf8_unchecked(buffer) }
+      }
+negative:
+  - name: the checked string conversion
+    language: rust
+    code: |
+      fn decode(bytes: Vec<u8>) -> Result<String, FromUtf8Error> {
+          String::from_utf8(bytes)
+      }
+  - name: the checked slice conversion
+    language: rust
+    code: |
+      fn view(buffer: &[u8]) -> Result<&str, Utf8Error> {
+          std::str::from_utf8(buffer)
+      }

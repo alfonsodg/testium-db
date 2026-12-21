@@ -1,0 +1,31 @@
+id: python-no-except-pass
+title: An except block that only passes hides the failure
+message: "Handle the error, log it or re-raise it: `pass` inside `except` throws the failure away without a trace."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-755, exception-handling]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern:
+        context: |
+          try:
+              pass
+          except $ERROR:
+              pass
+        selector: except_clause
+    - pattern:
+        context: |
+          try:
+              pass
+          except $ERROR as $NAME:
+              pass
+        selector: except_clause
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-except-pass.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

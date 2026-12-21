@@ -1,0 +1,31 @@
+rule: rust-no-todo-macro
+positive:
+  - name: todo left in a function
+    language: rust
+    code: |
+      fn parse(input: &str) -> u8 {
+          todo!()
+      }
+  - name: unimplemented with a note
+    language: rust
+    code: |
+      fn store(value: u8) {
+          unimplemented!("the storage backend is not wired yet");
+      }
+negative:
+  - name: the macro mentioned in a comment
+    language: rust
+    code: |
+      // todo!() was used while the parser was being written
+      fn parse(input: &str) -> u8 {
+          input.len() as u8
+      }
+  - name: a placeholder value that does not panic
+    language: rust
+    code: |
+      fn parse(input: &str) -> u8 {
+          if input.is_empty() {
+              return 0;
+          }
+          input.as_bytes()[0]
+      }

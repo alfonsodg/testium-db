@@ -1,0 +1,17 @@
+id: ts-no-unsafe-any-cast
+title: Do not cast a value to any
+message: "Cast to the real type, or to `unknown` and narrow it: `as any` hides every mismatch and lets the value be used as anything."
+severity: major
+quality: maintainability
+languages: [typescript]
+tags: [typescript, type-safety]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  pattern: $VALUE as any
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-unsafe-any-cast.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

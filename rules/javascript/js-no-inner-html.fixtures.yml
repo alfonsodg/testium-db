@@ -1,0 +1,33 @@
+rule: js-no-inner-html
+positive:
+  - name: markup taken from the caller
+    language: javascript
+    code: |
+      export function render(element, markup) {
+        element.innerHTML = markup;
+      }
+  - name: markup appended to what is already there
+    language: javascript
+    code: |
+      export function appendRow(panel, row) {
+        panel.innerHTML += row;
+      }
+negative:
+  - name: text written with textContent
+    language: javascript
+    code: |
+      export function render(element, text) {
+        element.textContent = text;
+      }
+  - name: markup cleared with a constant
+    language: javascript
+    code: |
+      export function clear(element) {
+        element.innerHTML = "";
+      }
+  - name: text written with innerText
+    language: javascript
+    code: |
+      export function render(element, text) {
+        element.innerText = text;
+      }

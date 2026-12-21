@@ -1,0 +1,19 @@
+id: js-no-var
+title: Do not declare with var
+message: "Declare with `const`, or with `let` when the binding changes: `var` is hoisted to the function and can be read before its declaration."
+severity: minor
+quality: maintainability
+languages: [javascript]
+tags: [scoping, hoisting]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: variable_declaration
+    - regex: '^var\b'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-var.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

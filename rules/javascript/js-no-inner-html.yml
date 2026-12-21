@@ -1,0 +1,23 @@
+id: js-no-inner-html
+title: Do not write untrusted markup with innerHTML
+message: "Assign to `textContent`, or build the nodes with `createElement` and `appendChild`: markup assigned to `innerHTML` is parsed and can run scripts."
+severity: critical
+quality: security
+languages: [javascript]
+tags: [cwe-79, xss]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: $ELEMENT.innerHTML = $VALUE
+    - pattern: $ELEMENT.innerHTML += $VALUE
+constraints:
+  VALUE:
+    not:
+      kind: string
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-inner-html.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,27 @@
+rule: rust-no-mem-forget
+positive:
+  - name: a guard forgotten instead of released
+    language: rust
+    code: |
+      fn release(guard: Guard) {
+          std::mem::forget(guard);
+      }
+  - name: a buffer forgotten with the short path
+    language: rust
+    code: |
+      fn leak(buffer: Vec<u8>) {
+          mem::forget(buffer);
+      }
+negative:
+  - name: the value is dropped
+    language: rust
+    code: |
+      fn release(guard: Guard) {
+          drop(guard);
+      }
+  - name: another mem function
+    language: rust
+    code: |
+      fn swap(left: &mut u8, right: &mut u8) {
+          std::mem::swap(left, right);
+      }

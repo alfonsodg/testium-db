@@ -1,0 +1,19 @@
+id: rust-no-unsafe-send-sync
+title: Manual Send or Sync implementation
+message: "Prove the invariant in a comment or wrap the type: a wrong `Send` or `Sync` impl makes a data race reachable from safe code."
+severity: critical
+quality: security
+languages: [rust]
+tags: [cwe-362]
+effort: 45m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: impl_item
+    - regex: '^unsafe\s+impl\s+(Send|Sync)\s+for\b'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-unsafe-send-sync.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,23 @@
+rule: python-no-requests-without-timeout
+positive:
+  - name: get without a timeout
+    language: python
+    code: |
+      def fetch(url):
+          return requests.get(url)
+  - name: post without a timeout
+    language: python
+    code: |
+      def publish(url, payload):
+          return requests.post(url, json=payload)
+negative:
+  - name: get with a timeout
+    language: python
+    code: |
+      def fetch(url):
+          return requests.get(url, timeout=10)
+  - name: post with a connect and read timeout
+    language: python
+    code: |
+      def publish(url, payload):
+          return requests.post(url, json=payload, timeout=(5, 30))

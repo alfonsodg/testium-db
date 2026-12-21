@@ -1,0 +1,19 @@
+rule: rust-no-wildcard-import
+positive:
+  - name: a whole module imported
+    language: rust
+    code: |
+      use std::collections::*;
+  - name: a whole internal module imported
+    language: rust
+    code: |
+      use crate::models::*;
+negative:
+  - name: a single name imported
+    language: rust
+    code: |
+      use std::collections::HashMap;
+  - name: an explicit list of names imported
+    language: rust
+    code: |
+      use crate::models::{Order, User};

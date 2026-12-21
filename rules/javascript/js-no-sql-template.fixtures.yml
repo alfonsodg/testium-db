@@ -1,0 +1,33 @@
+rule: js-no-sql-template
+positive:
+  - name: an identifier interpolated into a select
+    language: javascript
+    code: |
+      export async function findUser(database, userId) {
+        return database.query(`SELECT * FROM users WHERE id = ${userId}`);
+      }
+  - name: a token interpolated into a delete
+    language: javascript
+    code: |
+      export async function dropSession(connection, token) {
+        return connection.execute(`DELETE FROM sessions WHERE token = '${token}'`);
+      }
+negative:
+  - name: the value sent as a parameter
+    language: javascript
+    code: |
+      export async function findUser(database, userId) {
+        return database.query("SELECT * FROM users WHERE id = ?", [userId]);
+      }
+  - name: a tagged template that escapes the value
+    language: javascript
+    code: |
+      export async function findUser(database, userId) {
+        return database.query(sql`SELECT * FROM users WHERE id = ${userId}`);
+      }
+  - name: a constant statement without interpolation
+    language: javascript
+    code: |
+      export async function listUsers(database) {
+        return database.query(`SELECT * FROM users`);
+      }

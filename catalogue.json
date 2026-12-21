@@ -1,0 +1,5 @@
+{
+  "pack": "testium-db",
+  "version": "0.1.0",
+  "target_schema_version": "1.0.0"
+}

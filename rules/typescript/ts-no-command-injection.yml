@@ -1,0 +1,26 @@
+id: ts-no-command-injection
+title: Do not build a shell command with interpolation
+message: "Pass the arguments as a list to `execFile` or `spawn`, so the shell never parses them: an interpolated value can add options, pipes or extra commands."
+severity: critical
+quality: security
+languages: [typescript]
+tags: [cwe-78, injection]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: exec($COMMAND)
+    - pattern: execSync($COMMAND)
+    - pattern: $CHILD.exec($COMMAND)
+    - pattern: $CHILD.execSync($COMMAND)
+constraints:
+  COMMAND:
+    all:
+      - kind: template_string
+      - regex: '\$\{'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-command-injection.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,32 @@
+rule: python-no-mutable-class-attribute
+positive:
+  - name: list declared in the class body
+    language: python
+    code: |
+      class Registry:
+          handlers = []
+  - name: dict declared in the class body
+    language: python
+    code: |
+      class Config:
+          options = {}
+
+          def add(self, key, value):
+              self.options[key] = value
+negative:
+  - name: list created in the constructor
+    language: python
+    code: |
+      class Config:
+          def __init__(self):
+              self.options = {}
+  - name: immutable class attribute
+    language: python
+    code: |
+      class Config:
+          options = None
+  - name: constant declared in the class body
+    language: python
+    code: |
+      class Config:
+          DEFAULTS = {"retries": 3}

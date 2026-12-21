@@ -1,0 +1,21 @@
+id: rust-no-cleartext-url
+title: Cleartext HTTP endpoint
+message: "Use `https` for anything that leaves the machine: a plain `http` URL sends the traffic in clear and can be read or modified in transit."
+severity: major
+quality: security
+languages: [rust]
+tags: [cwe-319]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: string_literal
+    - regex: '"http://'
+    - not:
+        regex: '"http://(localhost|127\.0\.0\.1|\[::1\])'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-cleartext-url.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,23 @@
+rule: python-no-type-equality
+positive:
+  - name: type compared with a class
+    language: python
+    code: |
+      if type(value) == dict:
+          handle(value)
+  - name: two types compared with is
+    language: python
+    code: |
+      def same(a, b):
+          return type(a) is type(b)
+negative:
+  - name: isinstance check
+    language: python
+    code: |
+      if isinstance(value, dict):
+          handle(value)
+  - name: type used without a comparison
+    language: python
+    code: |
+      def build(value):
+          return type(value)

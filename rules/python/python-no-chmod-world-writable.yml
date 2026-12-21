@@ -1,0 +1,20 @@
+id: python-no-chmod-world-writable
+title: Do not make a file writable by everyone
+message: "Give the owner the rights it needs, such as `0o600` or `0o644`: `777` lets any user of the machine read, write and run the file."
+severity: major
+quality: security
+languages: [python]
+tags: [cwe-732, permissions]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  pattern: os.chmod($PATH, $MODE)
+constraints:
+  MODE:
+    regex: ^(0o|0)?0?777$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-chmod-world-writable.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

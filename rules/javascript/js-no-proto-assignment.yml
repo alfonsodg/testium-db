@@ -1,0 +1,19 @@
+id: js-no-proto-assignment
+title: Do not assign to __proto__
+message: "Copy the own properties with `Object.assign` on a fresh object, or use a `Map`: writing to `__proto__` changes the prototype of every object that shares it."
+severity: critical
+quality: security
+languages: [javascript]
+tags: [cwe-1321, prototype-pollution]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: $TARGET.__proto__ = $VALUE
+    - pattern: $TARGET["__proto__"] = $VALUE
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-proto-assignment.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

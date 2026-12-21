@@ -1,0 +1,30 @@
+rule: rust-no-unwrap
+positive:
+  - name: unwrap on a result
+    language: rust
+    code: |
+      fn read() -> Result<u8, ()> {
+          let value = load().unwrap();
+          Ok(value)
+      }
+  - name: unwrap on an option
+    language: rust
+    code: |
+      fn first(items: Vec<u8>) -> u8 {
+          items.first().unwrap().clone()
+      }
+negative:
+  - name: expect with a reason
+    language: rust
+    code: |
+      fn read() -> Result<u8, ()> {
+          let value = load().expect("the loader is configured at start-up");
+          Ok(value)
+      }
+  - name: the question mark operator
+    language: rust
+    code: |
+      fn read() -> Result<u8, ()> {
+          let value = load()?;
+          Ok(value)
+      }

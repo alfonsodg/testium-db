@@ -1,0 +1,33 @@
+rule: ts-no-inner-html
+positive:
+  - name: markup taken from the caller
+    language: typescript
+    code: |
+      export function render(element: HTMLElement, markup: string): void {
+        element.innerHTML = markup;
+      }
+  - name: markup appended to what is already there
+    language: typescript
+    code: |
+      export function appendRow(panel: HTMLElement, row: string): void {
+        panel.innerHTML += row;
+      }
+negative:
+  - name: text written with textContent
+    language: typescript
+    code: |
+      export function render(element: HTMLElement, text: string): void {
+        element.textContent = text;
+      }
+  - name: markup cleared with a constant
+    language: typescript
+    code: |
+      export function clear(element: HTMLElement): void {
+        element.innerHTML = "";
+      }
+  - name: text written with innerText
+    language: typescript
+    code: |
+      export function render(element: HTMLElement, text: string): void {
+        element.innerText = text;
+      }

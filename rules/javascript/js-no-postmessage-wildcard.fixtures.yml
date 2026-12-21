@@ -1,0 +1,31 @@
+rule: js-no-postmessage-wildcard
+positive:
+  - name: a message posted to the parent with a wildcard
+    language: javascript
+    code: |
+      export function notify(payload) {
+        window.parent.postMessage(payload, "*");
+      }
+  - name: a message posted to a frame with a wildcard
+    language: javascript
+    code: |
+      export function ready(frame) {
+        frame.contentWindow.postMessage({ type: "ready" }, "*");
+      }
+negative:
+  - name: the origin of the receiver passed as an argument
+    language: javascript
+    code: |
+      export function notify(payload, origin) {
+        window.parent.postMessage(payload, origin);
+      }
+  - name: the message listener that checks the origin
+    language: javascript
+    code: |
+      export function listen(handle) {
+        window.addEventListener("message", (event) => {
+          if (event.origin === "https://app.example.com") {
+            handle(event.data);
+          }
+        });
+      }

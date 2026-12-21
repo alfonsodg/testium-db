@@ -1,0 +1,19 @@
+id: rust-no-pascal-case-function
+title: Function that is not snake_case
+message: "Name the function in snake_case: the compiler warns, and a PascalCase name reads like a type or a constant."
+severity: minor
+quality: maintainability
+languages: [rust]
+tags: [naming]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: function_item
+    - regex: '^\s*((pub(\([^)]*\))?|default|const|async|unsafe|extern(\s+"[^"]*")?)\s+)*fn\s+[A-Z]'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-pascal-case-function.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

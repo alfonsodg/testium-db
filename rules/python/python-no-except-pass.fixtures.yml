@@ -1,0 +1,31 @@
+rule: python-no-except-pass
+positive:
+  - name: exception discarded with pass
+    language: python
+    code: |
+      try:
+          save(record)
+      except ValueError:
+          pass
+  - name: aliased exception discarded with pass
+    language: python
+    code: |
+      try:
+          connect()
+      except OSError as error:
+          pass
+negative:
+  - name: exception logged
+    language: python
+    code: |
+      try:
+          save(record)
+      except ValueError:
+          logger.warning("record rejected")
+  - name: exception re-raised
+    language: python
+    code: |
+      try:
+          connect()
+      except OSError:
+          raise

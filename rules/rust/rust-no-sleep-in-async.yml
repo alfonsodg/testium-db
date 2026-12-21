@@ -1,0 +1,31 @@
+id: rust-no-sleep-in-async
+title: Blocking sleep inside an async function
+message: "Await an async timer such as `tokio::time::sleep`: `std::thread::sleep` blocks the executor thread and stalls every task on it."
+severity: major
+quality: performance
+languages: [rust]
+tags: [cwe-400]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - any:
+        - pattern: std::thread::sleep($$$ARGS)
+        - pattern: thread::sleep($$$ARGS)
+    - inside:
+        any:
+          - all:
+              - kind: function_item
+              - has:
+                  kind: function_modifiers
+                  regex: async
+          - all:
+              - kind: function_item
+              - regex: '^\s*((pub(\([^)]*\))?|default|const|async|unsafe|extern(\s+"[^"]*")?)\s+)*async\s+fn\b'
+        stopBy: end
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-sleep-in-async.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

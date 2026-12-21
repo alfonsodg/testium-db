@@ -1,0 +1,32 @@
+rule: rust-no-silently-ignored-error
+positive:
+  - name: the error is matched and dropped
+    language: rust
+    code: |
+      fn save(path: &str) {
+          if let Err(_) = std::fs::write(path, b"data") {}
+      }
+  - name: the error is bound but never used
+    language: rust
+    code: |
+      fn connect() {
+          if let Err(error) = open_socket() {}
+      }
+negative:
+  - name: the error is logged
+    language: rust
+    code: |
+      fn save(path: &str) {
+          if let Err(error) = std::fs::write(path, b"data") {
+              log::error!("could not save {path}: {error}");
+          }
+      }
+  - name: the error is propagated
+    language: rust
+    code: |
+      fn connect() -> Result<(), Error> {
+          if let Err(error) = open_socket() {
+              return Err(error);
+          }
+          Ok(())
+      }

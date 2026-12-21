@@ -1,0 +1,22 @@
+id: python-no-bare-except
+title: Do not catch every exception with a bare except
+message: "Name the exceptions you expect: a bare `except:` also swallows `KeyboardInterrupt`, `SystemExit` and your own programming errors."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-755, exception-handling]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: except_clause
+    - not:
+        has:
+          field: value
+          regex: (?s).*
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-bare-except.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

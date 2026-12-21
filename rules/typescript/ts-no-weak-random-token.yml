@@ -1,0 +1,24 @@
+id: ts-no-weak-random-token
+title: Do not build a secret from Math.random
+message: "Generate the value with `crypto.randomBytes` or `crypto.getRandomValues`: `Math.random` is not a cryptographic generator and its sequence can be reconstructed."
+severity: major
+quality: security
+languages: [typescript]
+tags: [cwe-338, randomness]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: Math.random()
+    - inside:
+        kind: variable_declarator
+        stopBy: end
+        has:
+          field: name
+          regex: '(?i)^[a-z0-9_]*(token|secret|nonce|salt|otp|password|api_?key|apikey|session_?id)$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-weak-random-token.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

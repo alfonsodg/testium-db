@@ -1,0 +1,31 @@
+rule: rust-no-shell-command
+positive:
+  - name: a shell executing a variable command
+    language: rust
+    code: |
+      fn run(user_input: &str) -> std::io::Result<()> {
+          let status = Command::new("sh").arg("-c").arg(user_input).status()?;
+          Ok(())
+      }
+  - name: a shell executing a list of arguments
+    language: rust
+    code: |
+      fn list(directory: &str) -> std::io::Result<Output> {
+          std::process::Command::new("/bin/bash")
+              .arg("-c")
+              .args(&["ls", directory])
+              .output()
+      }
+negative:
+  - name: a program started without a shell
+    language: rust
+    code: |
+      fn status() -> std::io::Result<ExitStatus> {
+          Command::new("git").arg("status").status()
+      }
+  - name: an interpreter started with a script path
+    language: rust
+    code: |
+      fn python(script: &Path) -> std::io::Result<ExitStatus> {
+          Command::new("/usr/bin/env").arg("python3").arg(script).status()
+      }

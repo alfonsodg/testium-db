@@ -1,0 +1,21 @@
+id: ts-no-empty-catch
+title: Do not swallow an error with an empty catch
+message: "Handle the error, or rethrow it with context: an empty `catch` hides every failure of the block, including the ones nobody has seen yet."
+severity: major
+quality: reliability
+languages: [typescript]
+tags: [cwe-390, error-handling]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: catch_clause
+    - has:
+        field: body
+        regex: '^\{\s*\}$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-empty-catch.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

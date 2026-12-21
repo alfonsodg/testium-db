@@ -1,0 +1,23 @@
+rule: python-no-weak-hash
+positive:
+  - name: md5 digest
+    language: python
+    code: |
+      def digest(payload):
+          return hashlib.md5(payload).hexdigest()
+  - name: sha1 digest
+    language: python
+    code: |
+      def signature(payload):
+          return hashlib.sha1(payload).hexdigest()
+negative:
+  - name: sha256 digest
+    language: python
+    code: |
+      def digest(payload):
+          return hashlib.sha256(payload).hexdigest()
+  - name: sha512 inside an hmac
+    language: python
+    code: |
+      def signature(key, payload):
+          return hmac.new(key, payload, hashlib.sha512).hexdigest()

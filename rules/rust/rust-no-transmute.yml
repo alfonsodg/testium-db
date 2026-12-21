@@ -1,0 +1,19 @@
+id: rust-no-transmute
+title: Type reinterpretation with transmute
+message: "Use a checked conversion such as `From`, `TryFrom` or `from_bits`: `transmute` reinterprets the bytes and skips every layout guarantee."
+severity: major
+quality: security
+languages: [rust]
+tags: [cwe-704]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: std::mem::transmute($VALUE)
+    - pattern: mem::transmute($VALUE)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-transmute.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

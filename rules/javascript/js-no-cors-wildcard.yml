@@ -1,0 +1,24 @@
+id: js-no-cors-wildcard
+title: Do not answer a cross-origin request with a wildcard origin
+message: "Answer with the origin of the request after checking it against an allow list: a wildcard lets every site read the response, credentials included."
+severity: major
+quality: security
+languages: [javascript]
+tags: [cwe-942, cors]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: pair
+    - has:
+        field: key
+        regex: '(?i)^[\x22\x27]?access-control-allow-origin[\x22\x27]?$'
+    - has:
+        field: value
+        regex: '^[\x22\x27\x60]?\*[\x22\x27\x60]?$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-cors-wildcard.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

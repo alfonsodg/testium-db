@@ -1,0 +1,25 @@
+id: rust-no-discarded-lock-guard
+title: Lock guard dropped at the end of the statement
+message: "Bind the guard to a named variable: `let _ = lock()` releases the lock immediately, so the critical section protects nothing."
+severity: major
+quality: reliability
+languages: [rust]
+tags: [cwe-667]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: "let _ = $EXPR.lock();"
+    - pattern: "let _ = $EXPR.lock()?;"
+    - pattern: "let _ = $EXPR.lock().unwrap();"
+    - pattern: "let _ = $EXPR.lock().expect($$$ARGS);"
+    - pattern: "let _ = $EXPR.read();"
+    - pattern: "let _ = $EXPR.write();"
+    - pattern: "let _ = $EXPR.read().unwrap();"
+    - pattern: "let _ = $EXPR.write().unwrap();"
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-discarded-lock-guard.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

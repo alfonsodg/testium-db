@@ -1,0 +1,30 @@
+rule: python-no-raise-without-from
+positive:
+  - name: new exception without the cause
+    language: python
+    code: |
+      try:
+          parse(text)
+      except ValueError as error:
+          raise ParseError("invalid document")
+  - name: translation without the cause
+    language: python
+    code: |
+      try:
+          load()
+      except OSError:
+          raise RuntimeError("cannot load")
+negative:
+  - name: new exception chained with from
+    language: python
+    code: |
+      try:
+          parse(text)
+      except ValueError as error:
+          raise ParseError("invalid document") from error
+  - name: exception raised outside an except block
+    language: python
+    code: |
+      def check(value):
+          if value < 0:
+              raise ValueError("negative")

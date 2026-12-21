@@ -1,0 +1,19 @@
+rule: python-no-duplicate-dict-key
+positive:
+  - name: two entries with the same key
+    language: python
+    code: |
+      config = {"host": "a", "host": "b"}
+  - name: same key with entries in between
+    language: python
+    code: |
+      settings = {"port": 80, "debug": True, "port": 8080}
+negative:
+  - name: distinct keys
+    language: python
+    code: |
+      config = {"host": "a", "port": 80}
+  - name: distinct keys in another order
+    language: python
+    code: |
+      settings = {"port": 80, "debug": True, "host": "a"}

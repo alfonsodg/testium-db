@@ -1,0 +1,40 @@
+rule: js-no-floating-fetch
+positive:
+  - name: a request started and forgotten
+    language: javascript
+    code: |
+      export function load(url) {
+        fetch(url);
+      }
+  - name: a request chained with then and never handled
+    language: javascript
+    code: |
+      export function sync(url) {
+        fetch(url).then((response) => response.json());
+      }
+negative:
+  - name: the request awaited
+    language: javascript
+    code: |
+      export async function load(url) {
+        await fetch(url);
+      }
+  - name: the request returned to the caller
+    language: javascript
+    code: |
+      export function load(url) {
+        return fetch(url);
+      }
+  - name: the failure handled with catch
+    language: javascript
+    code: |
+      export function load(url, report) {
+        fetch(url).catch((error) => report(error));
+      }
+  - name: the promise stored for later
+    language: javascript
+    code: |
+      export function load(url) {
+        const pending = fetch(url);
+        return pending;
+      }

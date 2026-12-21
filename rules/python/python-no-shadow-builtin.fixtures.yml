@@ -1,0 +1,42 @@
+rule: python-no-shadow-builtin
+positive:
+  - name: variable named like a builtin
+    language: python
+    code: |
+      def process(items):
+          list = []
+          for item in items:
+              list.append(item)
+          return list
+  - name: function named like a builtin
+    language: python
+    code: |
+      def id(value):
+          return value
+negative:
+  - name: variable with its own name
+    language: python
+    code: |
+      def process(items):
+          result = []
+          for item in items:
+              result.append(item)
+          return result
+  - name: function with its own name
+    language: python
+    code: |
+      def identifier(value):
+          return value
+  - name: method named like a builtin
+    language: python
+    code: |
+      class Collection:
+          def list(self):
+              return self.items
+  - name: decorated method named like a builtin
+    language: python
+    code: |
+      class Collection:
+          @property
+          def all(self):
+              return self.items

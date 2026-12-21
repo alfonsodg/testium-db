@@ -1,0 +1,34 @@
+rule: rust-no-process-exit
+positive:
+  - name: exit called from a helper
+    language: rust
+    code: |
+      fn stop_on_failure() {
+          std::process::exit(1);
+      }
+  - name: exit with the short path
+    language: rust
+    code: |
+      fn stop() {
+          process::exit(0);
+      }
+negative:
+  - name: a command is started, not the process ended
+    language: rust
+    code: |
+      fn run() -> std::io::Result<()> {
+          std::process::Command::new("ls").status()?;
+          Ok(())
+      }
+  - name: the exit code is returned
+    language: rust
+    code: |
+      fn main() -> ExitCode {
+          ExitCode::FAILURE
+      }
+  - name: an exit method of another object
+    language: rust
+    code: |
+      fn stop(session: Session) {
+          session.exit(0);
+      }

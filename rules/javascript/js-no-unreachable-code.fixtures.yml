@@ -1,0 +1,33 @@
+rule: js-no-unreachable-code
+positive:
+  - name: a statement after a return
+    language: javascript
+    code: |
+      export function first(items, log) {
+        return items[0];
+        log("never reached");
+      }
+  - name: a statement after a throw
+    language: javascript
+    code: |
+      export function fail(cleanup) {
+        throw new Error("boom");
+        cleanup();
+      }
+negative:
+  - name: every statement before the return
+    language: javascript
+    code: |
+      export function first(items) {
+        const value = items[0];
+        return value;
+      }
+  - name: a return inside a branch followed by the normal one
+    language: javascript
+    code: |
+      export function pick(flag) {
+        if (flag) {
+          return 1;
+        }
+        return 2;
+      }

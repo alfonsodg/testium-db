@@ -1,0 +1,24 @@
+id: rust-no-process-exit
+title: Process terminated from library code
+message: "Return an error or an exit code: `process::exit` skips every destructor and kills the process that hosts the library."
+severity: major
+quality: reliability
+languages: [rust]
+tags: [cwe-404]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: std::process::exit($$$ARGS)
+    - pattern: process::exit($$$ARGS)
+overrides:
+  - paths: ["**/main.rs", "**/bin/**"]
+    severity: minor
+  - paths: ["tests/**", "**/tests/**"]
+    enabled: false
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-process-exit.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

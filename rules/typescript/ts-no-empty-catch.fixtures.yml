@@ -1,0 +1,51 @@
+rule: ts-no-empty-catch
+positive:
+  - name: a catch block with nothing inside
+    language: typescript
+    code: |
+      export function run(risky: () => void): void {
+        try {
+          risky();
+        } catch (error) {}
+      }
+  - name: a catch block with only blank lines
+    language: typescript
+    code: |
+      export function run(risky: () => void): void {
+        try {
+          risky();
+        } catch {
+
+        }
+      }
+negative:
+  - name: the error reported
+    language: typescript
+    code: |
+      export function run(risky: () => void, report: (error: unknown) => void): void {
+        try {
+          risky();
+        } catch (error) {
+          report(error);
+        }
+      }
+  - name: the error rethrown
+    language: typescript
+    code: |
+      export function run(risky: () => void): void {
+        try {
+          risky();
+        } catch (error) {
+          throw error;
+        }
+      }
+  - name: the block left empty on purpose with a comment
+    language: typescript
+    code: |
+      export function run(risky: () => void): void {
+        try {
+          risky();
+        } catch (error) {
+          /* the caller reports it */
+        }
+      }

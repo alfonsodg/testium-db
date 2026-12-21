@@ -1,0 +1,23 @@
+rule: python-no-equality-with-none
+positive:
+  - name: equality with None
+    language: python
+    code: |
+      if result == None:
+          return
+  - name: inequality with None
+    language: python
+    code: |
+      def is_set(value):
+          return value != None
+negative:
+  - name: identity with None
+    language: python
+    code: |
+      if result is None:
+          return
+  - name: negated identity with None
+    language: python
+    code: |
+      def is_set(value):
+          return value is not None

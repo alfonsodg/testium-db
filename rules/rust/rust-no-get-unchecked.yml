@@ -1,0 +1,19 @@
+id: rust-no-get-unchecked
+title: Unchecked slice access
+message: "Use `get` and handle the `None` case: `get_unchecked` reads or writes out of bounds when the index is wrong."
+severity: critical
+quality: security
+languages: [rust]
+tags: [cwe-125, cwe-787]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: $SLICE.get_unchecked($INDEX)
+    - pattern: $SLICE.get_unchecked_mut($INDEX)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-get-unchecked.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

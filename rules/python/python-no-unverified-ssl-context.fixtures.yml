@@ -1,0 +1,23 @@
+rule: python-no-unverified-ssl-context
+positive:
+  - name: context without verification
+    language: python
+    code: |
+      def connect(host):
+          context = ssl._create_unverified_context()
+          return wrap(host, context)
+  - name: context without verification at module level
+    language: python
+    code: |
+      context = ssl._create_unverified_context()
+negative:
+  - name: default context
+    language: python
+    code: |
+      def connect(host):
+          context = ssl.create_default_context()
+          return wrap(host, context)
+  - name: explicit client context
+    language: python
+    code: |
+      context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

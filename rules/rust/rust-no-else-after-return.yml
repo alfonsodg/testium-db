@@ -1,0 +1,17 @@
+id: rust-no-else-after-return
+title: Else branch after an early return
+message: "Drop the `else` and keep the early return: the code after the conditional already runs when the condition is false."
+severity: minor
+quality: maintainability
+languages: [rust]
+tags: [smell]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  pattern: "if $COND { return $VALUE; } else { $$$BODY }"
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-else-after-return.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

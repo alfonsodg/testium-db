@@ -1,0 +1,33 @@
+rule: rust-no-narrowing-cast
+positive:
+  - name: a length truncated to eight bits
+    language: rust
+    code: |
+      fn pack(length: usize) -> u8 {
+          length as u8
+      }
+  - name: a signed value truncated to sixteen bits
+    language: rust
+    code: |
+      fn to_small(value: i64) -> i16 {
+          value as i16
+      }
+negative:
+  - name: a widening cast
+    language: rust
+    code: |
+      fn widen(value: u8) -> u64 {
+          value as u64
+      }
+  - name: a cast to a floating point type
+    language: rust
+    code: |
+      fn to_float(value: u32) -> f64 {
+          value as f64
+      }
+  - name: a cast to a pointer sized type
+    language: rust
+    code: |
+      fn index(value: u64) -> usize {
+          value as usize
+      }

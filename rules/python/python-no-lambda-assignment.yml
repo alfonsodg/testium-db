@@ -1,0 +1,17 @@
+id: python-no-lambda-assignment
+title: Define a function instead of assigning a lambda
+message: "Write a `def`: a lambda bound to a name has no name in the traceback and cannot hold a docstring or a type hint."
+severity: minor
+quality: maintainability
+languages: [python]
+tags: [naming, style]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  pattern: "$NAME = lambda $$$PARAMS: $BODY"
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-lambda-assignment.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,19 @@
+id: rust-no-silently-ignored-error
+title: Error swallowed by an empty branch
+message: "Handle the error or propagate it: an empty branch hides the failure from the caller and from the logs."
+severity: major
+quality: reliability
+languages: [rust]
+tags: [cwe-755]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: "if let Err(_) = $EXPR {}"
+    - pattern: "if let Err($ERR) = $EXPR {}"
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-silently-ignored-error.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

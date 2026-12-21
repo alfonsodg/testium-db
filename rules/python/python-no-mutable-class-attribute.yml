@@ -1,0 +1,43 @@
+id: python-no-mutable-class-attribute
+title: Do not declare a mutable class attribute
+message: "Create the list, dict or set in `__init__` and assign it to `self`: a class attribute is shared by every instance of the class."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-665, class-state]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: $NAME = $VALUE
+    - has:
+        field: right
+        any:
+          - kind: list
+          - kind: dictionary
+          - kind: set
+    - inside:
+        all:
+          - kind: expression_statement
+          - inside:
+              all:
+                - kind: block
+                - inside:
+                    kind: class_definition
+                    stopBy: neighbor
+              stopBy: neighbor
+        stopBy: neighbor
+constraints:
+  NAME:
+    all:
+      - kind: identifier
+      - not:
+          regex: ^__
+      - not:
+          regex: ^[A-Z0-9_]+$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-mutable-class-attribute.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

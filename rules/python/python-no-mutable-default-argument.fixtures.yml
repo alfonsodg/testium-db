@@ -1,0 +1,26 @@
+rule: python-no-mutable-default-argument
+positive:
+  - name: list default
+    language: python
+    code: |
+      def append(item, bucket=[]):
+          bucket.append(item)
+          return bucket
+  - name: annotated dict default
+    language: python
+    code: |
+      def configure(options: dict = {}):
+          return options
+negative:
+  - name: none default with a list built inside
+    language: python
+    code: |
+      def append(item, bucket=None):
+          bucket = bucket if bucket is not None else []
+          bucket.append(item)
+          return bucket
+  - name: immutable tuple default
+    language: python
+    code: |
+      def configure(options=()):
+          return list(options)

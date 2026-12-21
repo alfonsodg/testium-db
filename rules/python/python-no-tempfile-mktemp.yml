@@ -1,0 +1,17 @@
+id: python-no-tempfile-mktemp
+title: Do not build a temporary path with mktemp
+message: "Use `tempfile.mkstemp` or `tempfile.NamedTemporaryFile`: `mktemp` only returns a name, so another process can create the file between the check and the open."
+severity: major
+quality: security
+languages: [python]
+tags: [cwe-377, race-condition]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  pattern: tempfile.mktemp($$$ARGS)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-tempfile-mktemp.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,31 @@
+rule: rust-unsafe-block
+positive:
+  - name: a raw pointer written inside an unsafe block
+    language: rust
+    code: |
+      fn write_slot(slot: *mut u8, value: u8) {
+          unsafe {
+              *slot = value;
+          }
+      }
+  - name: an unsafe block used as an expression
+    language: rust
+    code: |
+      fn read_slot(slot: *const u8) -> u8 {
+          let value = unsafe { *slot };
+          value
+      }
+negative:
+  - name: an unsafe function without a block
+    language: rust
+    code: |
+      unsafe fn read_slot(slot: *const u8) -> u8 {
+          *slot
+      }
+  - name: the keyword mentioned in a comment
+    language: rust
+    code: |
+      // the unsafe block was replaced by a checked accessor
+      fn read_slot(slot: &u8) -> u8 {
+          *slot
+      }

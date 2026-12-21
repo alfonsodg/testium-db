@@ -1,0 +1,33 @@
+rule: ts-no-command-injection
+positive:
+  - name: a path interpolated into a shell command
+    language: typescript
+    code: |
+      import { execSync } from "node:child_process";
+
+      export function remove(target: string): void {
+        execSync(`rm -rf ${target}`);
+      }
+  - name: a branch interpolated into a child process call
+    language: typescript
+    code: |
+      export function checkout(child: { exec(command: string): void }, branch: string): void {
+        child.exec(`git checkout ${branch}`);
+      }
+negative:
+  - name: a constant command without interpolation
+    language: typescript
+    code: |
+      import { execSync } from "node:child_process";
+
+      export function build(): void {
+        execSync("npm run build");
+      }
+  - name: arguments passed as a list
+    language: typescript
+    code: |
+      import { spawn } from "node:child_process";
+
+      export function checkout(branch: string): void {
+        spawn("git", ["checkout", branch]);
+      }

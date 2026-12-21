@@ -1,0 +1,27 @@
+id: python-no-duplicate-dict-key
+title: Do not repeat a key in the same dictionary
+message: "Remove the repeated key: the last value wins, so the first one is silently dropped and the reader sees a lie."
+severity: major
+quality: reliability
+languages: [python]
+tags: [dictionary, dead-code]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: pair
+    - has:
+        field: key
+        pattern: $KEY
+    - follows:
+        kind: pair
+        stopBy: end
+        has:
+          field: key
+          pattern: $KEY
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-duplicate-dict-key.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

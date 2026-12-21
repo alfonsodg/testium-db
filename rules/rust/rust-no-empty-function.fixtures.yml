@@ -1,0 +1,32 @@
+rule: rust-no-empty-function
+positive:
+  - name: a free function that does nothing
+    language: rust
+    code: |
+      fn refresh() {}
+  - name: a method that does nothing
+    language: rust
+    code: |
+      impl Handler for Noop {
+          fn handle(&self, event: Event) {
+          }
+      }
+negative:
+  - name: a function that only documents why it is empty
+    language: rust
+    code: |
+      fn refresh() {
+          // nothing to refresh until the cache is enabled
+      }
+  - name: a trait method without a body
+    language: rust
+    code: |
+      trait Handler {
+          fn handle(&self, event: Event);
+      }
+  - name: a function whose last expression is a struct literal
+    language: rust
+    code: |
+      fn build() -> Block {
+          Block {}
+      }

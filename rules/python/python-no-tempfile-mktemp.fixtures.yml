@@ -1,0 +1,25 @@
+rule: python-no-tempfile-mktemp
+positive:
+  - name: temporary name without a file
+    language: python
+    code: |
+      def scratch_path():
+          return tempfile.mktemp()
+  - name: temporary name with a suffix
+    language: python
+    code: |
+      def write_temporary(data):
+          path = tempfile.mktemp(suffix=".log")
+          write(path, data)
+negative:
+  - name: file created atomically
+    language: python
+    code: |
+      def scratch_path():
+          return tempfile.mkstemp()[1]
+  - name: named temporary file
+    language: python
+    code: |
+      def write_temporary(data):
+          with tempfile.NamedTemporaryFile("w", suffix=".log") as handle:
+              handle.write(data)

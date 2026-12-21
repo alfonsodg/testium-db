@@ -1,0 +1,29 @@
+id: python-no-requests-without-timeout
+title: Give every HTTP request a timeout
+message: "Add `timeout=` to the call: without it a server that never answers blocks the thread forever."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-400, network]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: $CALLABLE($$$ARGS)
+    - not:
+        has:
+          stopBy: end
+          all:
+            - kind: keyword_argument
+            - has:
+                field: name
+                regex: ^timeout$
+constraints:
+  CALLABLE:
+    regex: ^requests\.(get|post|put|patch|delete|head|options|request)$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-requests-without-timeout.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

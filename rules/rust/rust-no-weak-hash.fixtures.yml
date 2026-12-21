@@ -1,0 +1,39 @@
+rule: rust-no-weak-hash
+positive:
+  - name: md5 digest of a payload
+    language: rust
+    code: |
+      fn fingerprint(data: &[u8]) -> Vec<u8> {
+          let digest = md5::compute(data);
+          digest.to_vec()
+      }
+  - name: sha1 hasher construction
+    language: rust
+    code: |
+      fn digest(data: &[u8]) -> Vec<u8> {
+          let mut hasher = Sha1::new();
+          hasher.update(data);
+          hasher.finalize().to_vec()
+      }
+negative:
+  - name: a sha-256 digest
+    language: rust
+    code: |
+      fn fingerprint(data: &[u8]) -> Vec<u8> {
+          let digest = Sha256::digest(data);
+          digest.to_vec()
+      }
+  - name: a blake3 digest
+    language: rust
+    code: |
+      fn checksum(data: &[u8]) -> [u8; 32] {
+          blake3::hash(data).into()
+      }
+  - name: a sha-256 hasher construction
+    language: rust
+    code: |
+      fn digest(data: &[u8]) -> Vec<u8> {
+          let mut hasher = Sha256::new();
+          hasher.update(data);
+          hasher.finalize().to_vec()
+      }

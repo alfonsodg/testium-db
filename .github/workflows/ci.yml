@@ -1,0 +1,66 @@
+name: catalogue
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate, run fixtures, apply the licence gate, build the pack
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache the build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check the formatting
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test the tools
+        run: cargo test --workspace
+
+      - name: Validate the catalogue
+        run: cargo run --quiet -p tdb-cli -- validate
+
+      - name: Apply the licence gate
+        run: cargo run --quiet -p tdb-cli -- licence
+
+      - name: Run every rule against its fixtures
+        run: cargo run --quiet -p tdb-cli -- fixtures
+
+      - name: Generate the documentation
+        run: cargo run --quiet -p tdb-cli -- docs
+
+      - name: The committed documentation is up to date
+        run: git diff --exit-code docs/RULES.md
+
+      - name: Build the pack twice and compare the bytes
+        run: |
+          cargo run --quiet -p tdb-cli -- pack --out packs
+          cargo run --quiet -p tdb-cli -- pack --out packs-again
+          cmp packs/testium-db-*.tar.gz packs-again/testium-db-*.tar.gz
+
+      - name: Keep the pack as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: testium-db-pack
+          path: |
+            packs/testium-db-*.tar.gz
+            packs/testium-db-*.tar.gz.sha256
+            packs/latest.json
+          if-no-files-found: error

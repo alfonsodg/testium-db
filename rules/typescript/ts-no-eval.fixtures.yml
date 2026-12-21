@@ -1,0 +1,28 @@
+rule: ts-no-eval
+positive:
+  - name: eval of a string parameter
+    language: typescript
+    code: |
+      export function run(input: string): unknown {
+        return eval(input);
+      }
+  - name: eval of a built expression
+    language: typescript
+    code: |
+      export function total(left: number, right: number): unknown {
+        const expression = `${left} + ${right}`;
+        return eval(expression);
+      }
+negative:
+  - name: JSON parse instead of eval
+    language: typescript
+    code: |
+      export function run(input: string): unknown {
+        return JSON.parse(input);
+      }
+  - name: a method named eval on an object
+    language: typescript
+    code: |
+      export function run(compiler: { eval(script: string): unknown }, script: string): unknown {
+        return compiler.eval(script);
+      }

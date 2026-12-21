@@ -1,0 +1,30 @@
+rule: rust-no-blanket-allow
+positive:
+  - name: every warning suppressed
+    language: rust
+    code: |
+      #[allow(warnings)]
+      fn risky() {}
+  - name: dead code suppressed on a type
+    language: rust
+    code: |
+      #[allow(dead_code)]
+      struct Legacy;
+negative:
+  - name: a single named lint suppressed
+    language: rust
+    code: |
+      #[allow(clippy::too_many_arguments)]
+      fn wide(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8) {}
+  - name: a derive attribute
+    language: rust
+    code: |
+      #[derive(Debug)]
+      struct Legacy;
+  - name: a targeted unused allow
+    language: rust
+    code: |
+      #[allow(unused_variables)]
+      fn compute(value: u8) -> u8 {
+          0
+      }

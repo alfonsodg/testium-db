@@ -1,0 +1,32 @@
+rule: rust-no-pascal-case-binding
+positive:
+  - name: a binding written in PascalCase
+    language: rust
+    code: |
+      fn total() -> u32 {
+          let TotalCount = compute();
+          TotalCount
+      }
+  - name: a mutable binding written in PascalCase
+    language: rust
+    code: |
+      fn limit() -> u32 {
+          let mut MaxItems = 10;
+          MaxItems += 1;
+          MaxItems
+      }
+negative:
+  - name: a binding written in snake_case
+    language: rust
+    code: |
+      fn total() -> u32 {
+          let total_count = compute();
+          total_count
+      }
+  - name: a destructuring pattern that starts with a type name
+    language: rust
+    code: |
+      fn first(maybe: Option<u8>) -> u8 {
+          let Some(value) = maybe else { return 0 };
+          value
+      }

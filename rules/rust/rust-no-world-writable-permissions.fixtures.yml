@@ -1,0 +1,30 @@
+rule: rust-no-world-writable-permissions
+positive:
+  - name: a file opened to every local user
+    language: rust
+    code: |
+      fn publish(path: &Path) -> std::io::Result<()> {
+          let permissions = Permissions::from_mode(0o777);
+          std::fs::set_permissions(path, permissions)
+      }
+  - name: a shared file with the full path
+    language: rust
+    code: |
+      fn share(path: &Path) -> std::io::Result<()> {
+          std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o666))
+      }
+negative:
+  - name: a file restricted to its owner
+    language: rust
+    code: |
+      fn publish(path: &Path) -> std::io::Result<()> {
+          let permissions = Permissions::from_mode(0o600);
+          std::fs::set_permissions(path, permissions)
+      }
+  - name: a file readable by the group only
+    language: rust
+    code: |
+      fn publish(path: &Path) -> std::io::Result<()> {
+          let permissions = Permissions::from_mode(0o640);
+          std::fs::set_permissions(path, permissions)
+      }

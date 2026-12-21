@@ -1,0 +1,19 @@
+id: ts-no-explicit-any
+title: Do not type a value as any
+message: "Type the value with the real shape, or with `unknown` and narrow it before use: `any` turns off the type checker for everything it touches."
+severity: minor
+quality: maintainability
+languages: [typescript]
+tags: [typescript, type-safety]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: predefined_type
+    - regex: '^any$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-explicit-any.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

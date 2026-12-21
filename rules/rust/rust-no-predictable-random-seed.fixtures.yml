@@ -1,0 +1,31 @@
+rule: rust-no-predictable-random-seed
+positive:
+  - name: a generator seeded with a literal
+    language: rust
+    code: |
+      fn token() -> u64 {
+          let mut rng = StdRng::seed_from_u64(42);
+          rng.next_u64()
+      }
+  - name: a generator seeded with a literal on the full path
+    language: rust
+    code: |
+      fn shuffle(items: &mut Vec<u8>) {
+          let mut rng = rand::rngs::SmallRng::seed_from_u64(1234);
+          items.shuffle(&mut rng);
+      }
+negative:
+  - name: a generator seeded from the system entropy
+    language: rust
+    code: |
+      fn token() -> u64 {
+          let mut rng = StdRng::from_entropy();
+          rng.next_u64()
+      }
+  - name: a generator seeded from a value computed at run time
+    language: rust
+    code: |
+      fn shuffle(items: &mut Vec<u8>, seed: u64) {
+          let mut rng = SmallRng::seed_from_u64(seed);
+          items.shuffle(&mut rng);
+      }

@@ -1,0 +1,31 @@
+rule: rust-no-discarded-lock-guard
+positive:
+  - name: mutex guard assigned to the underscore pattern
+    language: rust
+    code: |
+      fn increment(counter: &Mutex<u32>) {
+          let _ = counter.lock().unwrap();
+          bump(counter);
+      }
+  - name: read guard assigned to the underscore pattern
+    language: rust
+    code: |
+      fn snapshot(state: &RwLock<State>) {
+          let _ = state.read();
+          report();
+      }
+negative:
+  - name: the guard is bound to a name
+    language: rust
+    code: |
+      fn increment(counter: &Mutex<u32>) {
+          let mut guard = counter.lock().unwrap();
+          *guard += 1;
+      }
+  - name: an unrelated value discarded on purpose
+    language: rust
+    code: |
+      fn compute() -> u32 {
+          let _ = expensive();
+          0
+      }

@@ -1,0 +1,27 @@
+# Markers of sources whose text must never appear in a rule of this database.
+#
+# One marker per line. A line that starts with `re:` is a regular expression;
+# every other line is a literal and is matched case-insensitively. Blank lines
+# and lines that start with `#` are ignored.
+#
+# The gate scans the whole text of a rule file and of its fixtures file, so a
+# rule that only mentions one of these sources fails the pipeline. The list is
+# deliberately small and auditable: add a marker when a new rejected source
+# shows up, never to silence a single rule.
+
+# SonarQube analyzers (SSALv1).
+sonarqube
+sonarsource
+sonar analyzer
+sonar rule
+sonar way
+ssalv1
+ssal-1.0
+re:\b(?:java|python|javascript|typescript|csharp|cpp|c|go|php|ruby|kotlin|swift|scala|vbnet|plsql|tsql|xml|web|secrets):S\d{3,5}\b
+
+# Semgrep rules (Semgrep Rules License v1.0).
+semgrep
+semgrep rules license
+rules.semgrep.dev
+sg-scan
+re:\bp/(?:owasp|cwe|security|secrets|ci|default)\b

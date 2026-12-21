@@ -1,0 +1,21 @@
+rule: python-no-lambda-assignment
+positive:
+  - name: lambda bound to a module level name
+    language: python
+    code: |
+      handler = lambda event: process(event)
+  - name: lambda bound to a local name
+    language: python
+    code: |
+      def build():
+          normalize = lambda value: value.strip()
+          return normalize
+negative:
+  - name: lambda passed as an argument
+    language: python
+    code: |
+      items.sort(key=lambda item: item.name)
+  - name: partial instead of a lambda
+    language: python
+    code: |
+      handler = functools.partial(process, timeout=5)

@@ -1,0 +1,23 @@
+rule: python-no-chmod-world-writable
+positive:
+  - name: mode written in octal
+    language: python
+    code: |
+      def share(path):
+          os.chmod(path, 0o777)
+  - name: mode written without the prefix
+    language: python
+    code: |
+      def open_up(path):
+          os.chmod(path, 777)
+negative:
+  - name: readable by everyone, writable by the owner
+    language: python
+    code: |
+      def share(path):
+          os.chmod(path, 0o644)
+  - name: private file
+    language: python
+    code: |
+      def lock(path):
+          os.chmod(path, 0o600)

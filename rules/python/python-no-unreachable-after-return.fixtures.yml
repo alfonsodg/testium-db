@@ -1,0 +1,30 @@
+rule: python-no-unreachable-after-return
+positive:
+  - name: log after the return
+    language: python
+    code: |
+      def first(items):
+          return items[0]
+          log("never reached")
+  - name: cleanup after the last return
+    language: python
+    code: |
+      def compute(value):
+          if value > 0:
+              return value
+          return 0
+          cleanup()
+negative:
+  - name: return at the end of the function
+    language: python
+    code: |
+      def first(items):
+          result = items[0]
+          return result
+  - name: two returns in different branches
+    language: python
+    code: |
+      def compute(value):
+          if value > 0:
+              return value
+          return 0

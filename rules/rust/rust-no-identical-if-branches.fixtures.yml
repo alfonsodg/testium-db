@@ -1,0 +1,28 @@
+rule: rust-no-identical-if-branches
+positive:
+  - name: both arms call the same function
+    language: rust
+    code: |
+      fn pick(flag: bool) -> u8 {
+          if flag { compute() } else { compute() }
+      }
+  - name: both arms return the same literal
+    language: rust
+    code: |
+      fn label(ready: bool) -> &'static str {
+          if ready { "ok" } else { "ok" }
+      }
+negative:
+  - name: the arms differ
+    language: rust
+    code: |
+      fn pick(flag: bool) -> u8 {
+          if flag { compute() } else { fallback() }
+      }
+  - name: a conditional without an else branch
+    language: rust
+    code: |
+      fn pick(flag: bool) -> u8 {
+          if flag { compute() }
+          0
+      }

@@ -1,0 +1,23 @@
+rule: python-no-sql-string-building
+positive:
+  - name: query built by concatenation
+    language: python
+    code: |
+      def find(cursor, name):
+          cursor.execute("SELECT * FROM users WHERE name = '" + name + "'")
+  - name: query built with an f-string
+    language: python
+    code: |
+      def find(cursor, name):
+          cursor.execute(f"SELECT * FROM users WHERE name = '{name}'")
+negative:
+  - name: value sent as a parameter
+    language: python
+    code: |
+      def find(cursor, name):
+          cursor.execute("SELECT * FROM users WHERE name = ?", (name,))
+  - name: value sent as a named parameter
+    language: python
+    code: |
+      def find(cursor, name):
+          cursor.execute("SELECT * FROM users WHERE name = %(name)s", {"name": name})

@@ -1,0 +1,23 @@
+rule: python-no-jwt-verify-false
+positive:
+  - name: decode with the key and no verification
+    language: python
+    code: |
+      def read_token(token, key):
+          return jwt.decode(token, key, verify=False)
+  - name: decode without the key and no verification
+    language: python
+    code: |
+      def claims(token):
+          return jwt.decode(token, verify=False)
+negative:
+  - name: decode with the algorithms declared
+    language: python
+    code: |
+      def read_token(token, key):
+          return jwt.decode(token, key, algorithms=["HS256"])
+  - name: token issued instead of decoded
+    language: python
+    code: |
+      def issue(payload, key):
+          return jwt.encode(payload, key, algorithm="HS256")

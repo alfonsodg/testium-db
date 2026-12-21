@@ -1,0 +1,51 @@
+rule: js-no-empty-catch
+positive:
+  - name: a catch block with nothing inside
+    language: javascript
+    code: |
+      export function run(risky) {
+        try {
+          risky();
+        } catch (error) {}
+      }
+  - name: a catch block with only blank lines
+    language: javascript
+    code: |
+      export function run(risky) {
+        try {
+          risky();
+        } catch {
+
+        }
+      }
+negative:
+  - name: the error reported
+    language: javascript
+    code: |
+      export function run(risky, report) {
+        try {
+          risky();
+        } catch (error) {
+          report(error);
+        }
+      }
+  - name: the error rethrown
+    language: javascript
+    code: |
+      export function run(risky) {
+        try {
+          risky();
+        } catch (error) {
+          throw error;
+        }
+      }
+  - name: the block left empty on purpose with a comment
+    language: javascript
+    code: |
+      export function run(risky) {
+        try {
+          risky();
+        } catch (error) {
+          /* the caller reports it */
+        }
+      }

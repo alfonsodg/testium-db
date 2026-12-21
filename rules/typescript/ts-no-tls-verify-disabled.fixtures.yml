@@ -1,0 +1,21 @@
+rule: ts-no-tls-verify-disabled
+positive:
+  - name: verification disabled in an options object
+    language: typescript
+    code: |
+      export const options = { rejectUnauthorized: false };
+  - name: verification disabled in an inline request
+    language: typescript
+    code: |
+      export function call(request: (options: object) => void, host: string): void {
+        request({ host, rejectUnauthorized: false });
+      }
+negative:
+  - name: verification kept enabled
+    language: typescript
+    code: |
+      export const options = { rejectUnauthorized: true };
+  - name: verification decided by configuration
+    language: typescript
+    code: |
+      export const options = { rejectUnauthorized: process.env.SKIP_VERIFY === "1" };

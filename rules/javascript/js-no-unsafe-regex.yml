@@ -1,0 +1,19 @@
+id: js-no-unsafe-regex
+title: Do not nest a repetition inside a repeated group
+message: "Rewrite the expression without the nested quantifier, or bound the input length: a group repeated that repeats its own content makes the match time grow exponentially."
+severity: major
+quality: performance
+languages: [javascript]
+tags: [cwe-1333, redos]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: regex
+    - regex: '\([^()]*[+*][^()]*\)[+*]'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-unsafe-regex.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

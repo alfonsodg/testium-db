@@ -1,0 +1,21 @@
+id: python-no-return-in-finally
+title: Do not return from a finally block
+message: "Move the `return` out of `finally`: a return there discards the exception that was travelling up the stack."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-755, exception-handling]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - kind: return_statement
+    - inside:
+        kind: finally_clause
+        stopBy: end
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-return-in-finally.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

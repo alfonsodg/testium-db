@@ -1,0 +1,31 @@
+rule: python-no-catch-base-exception
+positive:
+  - name: BaseException caught directly
+    language: python
+    code: |
+      try:
+          run()
+      except BaseException:
+          log("failed")
+  - name: BaseException caught with an alias
+    language: python
+    code: |
+      try:
+          run()
+      except BaseException as error:
+          report(error)
+negative:
+  - name: Exception caught instead
+    language: python
+    code: |
+      try:
+          run()
+      except Exception:
+          log("failed")
+  - name: a custom class whose name ends like the builtin
+    language: python
+    code: |
+      try:
+          run()
+      except CustomBaseException:
+          log("failed")

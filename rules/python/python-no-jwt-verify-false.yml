@@ -1,0 +1,28 @@
+id: python-no-jwt-verify-false
+title: Do not decode a token without verifying it
+message: "Remove `verify=False` and pass the expected `algorithms`: without the check anyone can build a token with the claims they want."
+severity: critical
+quality: security
+languages: [python]
+tags: [cwe-347, authentication]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: jwt.decode($$$ARGS)
+    - has:
+        stopBy: end
+        all:
+          - kind: keyword_argument
+          - has:
+              field: name
+              regex: ^verify$
+          - has:
+              field: value
+              regex: ^False$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-jwt-verify-false.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

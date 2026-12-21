@@ -1,0 +1,31 @@
+rule: rust-no-cleartext-url
+positive:
+  - name: a remote endpoint in clear text
+    language: rust
+    code: |
+      fn endpoint() -> &'static str {
+          "http://api.example.com/v1"
+      }
+  - name: a payment endpoint declared as a constant
+    language: rust
+    code: |
+      const BASE: &str = "http://payments.internal/charge";
+negative:
+  - name: the same endpoint over tls
+    language: rust
+    code: |
+      fn endpoint() -> &'static str {
+          "https://api.example.com/v1"
+      }
+  - name: a local endpoint that never leaves the machine
+    language: rust
+    code: |
+      fn local() -> &'static str {
+          "http://localhost:8080/health"
+      }
+  - name: a loopback endpoint
+    language: rust
+    code: |
+      fn metrics() -> &'static str {
+          "http://127.0.0.1:9000/metrics"
+      }

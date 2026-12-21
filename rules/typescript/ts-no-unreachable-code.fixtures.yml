@@ -1,0 +1,33 @@
+rule: ts-no-unreachable-code
+positive:
+  - name: a statement after a return
+    language: typescript
+    code: |
+      export function first(items: number[], log: (message: string) => void): number {
+        return items[0];
+        log("never reached");
+      }
+  - name: a statement after a throw
+    language: typescript
+    code: |
+      export function fail(cleanup: () => void): never {
+        throw new Error("boom");
+        cleanup();
+      }
+negative:
+  - name: every statement before the return
+    language: typescript
+    code: |
+      export function first(items: number[]): number {
+        const value = items[0];
+        return value;
+      }
+  - name: a return inside a branch followed by the normal one
+    language: typescript
+    code: |
+      export function pick(flag: boolean): number {
+        if (flag) {
+          return 1;
+        }
+        return 2;
+      }

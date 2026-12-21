@@ -1,0 +1,33 @@
+rule: rust-no-panic-macro
+positive:
+  - name: panic on an unexpected input
+    language: rust
+    code: |
+      fn parse(input: &str) -> u8 {
+          if input.is_empty() {
+              panic!("empty input");
+          }
+          input.as_bytes()[0]
+      }
+  - name: panic with a formatted message
+    language: rust
+    code: |
+      pub fn configure(name: &str) {
+          panic!("unknown configuration {name}");
+      }
+negative:
+  - name: an error value instead of a panic
+    language: rust
+    code: |
+      fn parse(input: &str) -> Result<u8, ParseError> {
+          if input.is_empty() {
+              return Err(ParseError::Empty);
+          }
+          Ok(input.as_bytes()[0])
+      }
+  - name: an assertion that documents an invariant
+    language: rust
+    code: |
+      fn check(value: u8) {
+          assert!(value > 0, "the value must be positive");
+      }

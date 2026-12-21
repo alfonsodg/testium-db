@@ -1,0 +1,23 @@
+rule: js-no-unsafe-regex
+positive:
+  - name: a repeated group that repeats a character class
+    language: javascript
+    code: |
+      export const pattern = /^(a+)+$/;
+  - name: a repeated group that repeats a wildcard
+    language: javascript
+    code: |
+      export const matcher = /(\w*)*$/;
+negative:
+  - name: a single repetition without a group
+    language: javascript
+    code: |
+      export const pattern = /^\d+$/;
+  - name: a group repeated without repetition inside
+    language: javascript
+    code: |
+      export const matcher = /^(cat|dog)+$/;
+  - name: a character class repeated once
+    language: javascript
+    code: |
+      export const matcher = /^[a-z0-9_]+$/;

@@ -1,0 +1,32 @@
+rule: ts-no-unsafe-any-cast
+positive:
+  - name: a payload cast to any
+    language: typescript
+    code: |
+      export function read(payload: unknown): unknown {
+        const data = payload as any;
+        return data;
+      }
+  - name: a response cast to any to reach a field
+    language: typescript
+    code: |
+      export function first(response: object): unknown {
+        return (response as any).items[0];
+      }
+negative:
+  - name: a cast through unknown to the real type
+    language: typescript
+    code: |
+      export function read(payload: unknown): User {
+        return payload as unknown as User;
+      }
+  - name: a cast to the real type
+    language: typescript
+    code: |
+      export function read(payload: unknown): User {
+        return payload as User;
+      }
+  - name: a const assertion
+    language: typescript
+    code: |
+      export const modes = ["read", "write"] as const;

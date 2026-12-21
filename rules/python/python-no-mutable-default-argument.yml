@@ -1,0 +1,36 @@
+id: python-no-mutable-default-argument
+title: Do not use a mutable default argument
+message: "Use `None` as the default and build the list, dict or set inside the function: a mutable default is created once and shared by every call."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-665, default-argument]
+effort: 10m
+status: ready
+precision: ""
+utils:
+  mutable-value:
+    any:
+      - kind: list
+      - kind: dictionary
+      - kind: set
+      - pattern: list($$$ARGS)
+      - pattern: dict($$$ARGS)
+      - pattern: set($$$ARGS)
+rule:
+  any:
+    - all:
+        - kind: default_parameter
+        - has:
+            field: value
+            matches: mutable-value
+    - all:
+        - kind: typed_default_parameter
+        - has:
+            field: value
+            matches: mutable-value
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-mutable-default-argument.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

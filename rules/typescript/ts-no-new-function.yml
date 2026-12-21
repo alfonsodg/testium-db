@@ -1,0 +1,17 @@
+id: ts-no-new-function
+title: Do not build functions from source text
+message: "Build the function with a closure, a map of handlers or a parser: `new Function` compiles text at run time and is an injection sink."
+severity: critical
+quality: security
+languages: [typescript]
+tags: [cwe-95, injection]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  pattern: new Function($$$ARGS)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-new-function.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

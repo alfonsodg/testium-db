@@ -1,0 +1,23 @@
+rule: python-no-eval-or-exec
+positive:
+  - name: expression evaluated from a string
+    language: python
+    code: |
+      def compute(expression):
+          return eval(expression)
+  - name: script executed from a string
+    language: python
+    code: |
+      def run(script):
+          exec(script)
+negative:
+  - name: literal parsing instead of eval
+    language: python
+    code: |
+      def compute(text):
+          return ast.literal_eval(text)
+  - name: method of another object
+    language: python
+    code: |
+      def run(script):
+          interpreter.run(script)

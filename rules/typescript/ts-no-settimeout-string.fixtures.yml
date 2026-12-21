@@ -1,0 +1,27 @@
+rule: ts-no-settimeout-string
+positive:
+  - name: a string of code as the timer handler
+    language: typescript
+    code: |
+      export function schedule(): void {
+        setTimeout("window.alert('late')", 100);
+      }
+  - name: an interpolated string as the interval handler
+    language: typescript
+    code: |
+      export function poll(counter: number): void {
+        setInterval(`tick(${counter})`, 1000);
+      }
+negative:
+  - name: an arrow function as the handler
+    language: typescript
+    code: |
+      export function schedule(refresh: () => void): void {
+        setTimeout(() => refresh(), 100);
+      }
+  - name: a named function as the handler
+    language: typescript
+    code: |
+      export function schedule(refresh: () => void): void {
+        setTimeout(refresh, 100);
+      }

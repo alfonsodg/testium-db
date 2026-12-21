@@ -1,0 +1,33 @@
+rule: ts-no-loose-equality
+positive:
+  - name: a loose comparison with a number
+    language: typescript
+    code: |
+      export function ok(status: number): boolean {
+        return status == 200;
+      }
+  - name: a loose inequality with a string
+    language: typescript
+    code: |
+      export function changed(value: string, expected: string): boolean {
+        return value != expected;
+      }
+negative:
+  - name: a strict comparison
+    language: typescript
+    code: |
+      export function ok(status: number): boolean {
+        return status === 200;
+      }
+  - name: a strict inequality
+    language: typescript
+    code: |
+      export function changed(value: string, expected: string): boolean {
+        return value !== expected;
+      }
+  - name: the null check that is idiomatic on purpose
+    language: typescript
+    code: |
+      export function missing(value: string | null): boolean {
+        return value == null;
+      }

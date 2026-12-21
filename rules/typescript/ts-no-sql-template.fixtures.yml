@@ -1,0 +1,33 @@
+rule: ts-no-sql-template
+positive:
+  - name: an identifier interpolated into a select
+    language: typescript
+    code: |
+      export async function findUser(database: Database, userId: string): Promise<unknown> {
+        return database.query(`SELECT * FROM users WHERE id = ${userId}`);
+      }
+  - name: a token interpolated into a delete
+    language: typescript
+    code: |
+      export async function dropSession(connection: Connection, token: string): Promise<unknown> {
+        return connection.execute(`DELETE FROM sessions WHERE token = '${token}'`);
+      }
+negative:
+  - name: the value sent as a parameter
+    language: typescript
+    code: |
+      export async function findUser(database: Database, userId: string): Promise<unknown> {
+        return database.query("SELECT * FROM users WHERE id = ?", [userId]);
+      }
+  - name: a tagged template that escapes the value
+    language: typescript
+    code: |
+      export async function findUser(database: Database, userId: string): Promise<unknown> {
+        return database.query(sql`SELECT * FROM users WHERE id = ${userId}`);
+      }
+  - name: a constant statement without interpolation
+    language: typescript
+    code: |
+      export async function listUsers(database: Database): Promise<unknown> {
+        return database.query(`SELECT * FROM users`);
+      }

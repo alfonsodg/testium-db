@@ -1,0 +1,20 @@
+id: python-no-assert-on-tuple
+title: An assert on a tuple is always true
+message: "Write `assert condition, message`: `assert (a, b)` builds a tuple, and a non-empty tuple is always true, so the check never fails."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-570, assertion]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  pattern: assert $CONDITION
+constraints:
+  CONDITION:
+    kind: tuple
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-assert-on-tuple.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

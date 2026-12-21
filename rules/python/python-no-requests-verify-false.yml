@@ -1,0 +1,31 @@
+id: python-no-requests-verify-false
+title: Do not disable the certificate check of a request
+message: "Remove `verify=False`: it accepts any certificate, so the answer can come from whoever sits between you and the server."
+severity: major
+quality: security
+languages: [python]
+tags: [cwe-295, tls]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: $CALLABLE($$$ARGS)
+    - has:
+        stopBy: end
+        all:
+          - kind: keyword_argument
+          - has:
+              field: name
+              regex: ^verify$
+          - has:
+              field: value
+              regex: ^False$
+constraints:
+  CALLABLE:
+    regex: ^requests\.(get|post|put|patch|delete|head|options|request)$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-requests-verify-false.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

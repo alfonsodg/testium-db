@@ -1,0 +1,28 @@
+rule: js-no-eval
+positive:
+  - name: eval of a string parameter
+    language: javascript
+    code: |
+      export function run(input) {
+        return eval(input);
+      }
+  - name: eval of a built expression
+    language: javascript
+    code: |
+      export function total(left, right) {
+        const expression = `${left} + ${right}`;
+        return eval(expression);
+      }
+negative:
+  - name: JSON parse instead of eval
+    language: javascript
+    code: |
+      export function run(input) {
+        return JSON.parse(input);
+      }
+  - name: a method named eval on an object
+    language: javascript
+    code: |
+      export function run(compiler, script) {
+        return compiler.eval(script);
+      }

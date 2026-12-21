@@ -1,0 +1,20 @@
+id: rust-no-panic-macro
+title: Panic raised in library code
+message: "Return an error instead of panicking: a panic unwinds through the caller and takes the whole process down."
+severity: major
+quality: reliability
+languages: [rust]
+tags: [cwe-248]
+effort: 20m
+status: ready
+precision: ""
+rule:
+  pattern: panic!($$$ARGS)
+overrides:
+  - paths: ["tests/**", "**/tests/**", "benches/**", "examples/**"]
+    enabled: false
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-panic-macro.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,21 @@
+id: python-no-pickle-load
+title: Do not deserialise data with pickle
+message: "Use a format that only carries data, such as JSON: unpickling runs the code stored in the stream, so a crafted payload takes over the process."
+severity: critical
+quality: security
+languages: [python]
+tags: [cwe-502, deserialization]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: pickle.load($$$ARGS)
+    - pattern: pickle.loads($$$ARGS)
+    - pattern: cPickle.load($$$ARGS)
+    - pattern: cPickle.loads($$$ARGS)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-pickle-load.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

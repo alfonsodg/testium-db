@@ -1,0 +1,4 @@
+# Build cache and build output: recreated on demand, never source.
+/target/
+/packs/
+/packs-*/

@@ -1,0 +1,25 @@
+rule: python-no-pickle-load
+positive:
+  - name: pickle read from a file
+    language: python
+    code: |
+      def restore(path):
+          with open(path, "rb") as handle:
+              return pickle.load(handle)
+  - name: pickle read from a payload
+    language: python
+    code: |
+      def decode(payload):
+          return pickle.loads(payload)
+negative:
+  - name: json read from a file
+    language: python
+    code: |
+      def restore(path):
+          with open(path) as handle:
+              return json.load(handle)
+  - name: pickle written instead of read
+    language: python
+    code: |
+      def encode(payload):
+          return pickle.dumps(payload)

@@ -1,0 +1,32 @@
+rule: python-no-bare-except
+positive:
+  - name: bare except with a log
+    language: python
+    code: |
+      try:
+          run()
+      except:
+          log("failed")
+  - name: bare except returning a default
+    language: python
+    code: |
+      def parse(text):
+          try:
+              return parse_strict(text)
+          except:
+              return None
+negative:
+  - name: one named exception
+    language: python
+    code: |
+      try:
+          run()
+      except ValueError:
+          log("failed")
+  - name: tuple of exceptions with an alias
+    language: python
+    code: |
+      try:
+          run()
+      except (ValueError, TypeError) as error:
+          log(error)

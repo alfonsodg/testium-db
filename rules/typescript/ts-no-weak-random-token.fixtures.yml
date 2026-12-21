@@ -1,0 +1,40 @@
+rule: ts-no-weak-random-token
+positive:
+  - name: a session token cut from a random number
+    language: typescript
+    code: |
+      export function newSessionToken(): string {
+        const token = Math.random().toString(36).slice(2);
+        return token;
+      }
+  - name: a nonce taken from a random number
+    language: typescript
+    code: |
+      export function newNonce(): string {
+        const nonce = Math.floor(Math.random() * 1_000_000).toString();
+        return nonce;
+      }
+negative:
+  - name: a token from the cryptographic generator
+    language: typescript
+    code: |
+      import { randomBytes } from "node:crypto";
+
+      export function newSessionToken(): string {
+        const token = randomBytes(32).toString("hex");
+        return token;
+      }
+  - name: a random index that is not a secret
+    language: typescript
+    code: |
+      export function pick<T>(items: T[]): T {
+        const randomIndex = Math.floor(Math.random() * items.length);
+        return items[randomIndex];
+      }
+  - name: a salt produced by the password library
+    language: typescript
+    code: |
+      export async function newSalt(hash: { genSalt(rounds: number): Promise<string> }): Promise<string> {
+        const salt = await hash.genSalt(12);
+        return salt;
+      }

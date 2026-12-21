@@ -1,0 +1,19 @@
+id: python-no-weak-hash
+title: Do not hash with MD5 or SHA-1
+message: "Use SHA-256 or stronger: MD5 and SHA-1 are broken, so a collision can be built on purpose and two different inputs share a digest."
+severity: major
+quality: security
+languages: [python]
+tags: [cwe-328, cryptography]
+effort: 15m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: hashlib.md5($$$ARGS)
+    - pattern: hashlib.sha1($$$ARGS)
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-weak-hash.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

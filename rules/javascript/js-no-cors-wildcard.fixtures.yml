@@ -1,0 +1,27 @@
+rule: js-no-cors-wildcard
+positive:
+  - name: a wildcard origin in a headers object
+    language: javascript
+    code: |
+      export const headers = { "Access-Control-Allow-Origin": "*" };
+  - name: a wildcard origin in an inline response
+    language: javascript
+    code: |
+      export function reply(response) {
+        response.set({ "Access-Control-Allow-Origin": "*" });
+      }
+negative:
+  - name: the origin taken from the allow list
+    language: javascript
+    code: |
+      export function headers(allowedOrigin) {
+        return { "Access-Control-Allow-Origin": allowedOrigin };
+      }
+  - name: a wildcard on another header
+    language: javascript
+    code: |
+      export const headers = { "Access-Control-Allow-Headers": "*" };
+  - name: a specific origin written as a literal
+    language: javascript
+    code: |
+      export const headers = { "Access-Control-Allow-Origin": "https://app.example.com" };

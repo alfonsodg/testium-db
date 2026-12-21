@@ -1,0 +1,27 @@
+rule: rust-no-pascal-case-function
+positive:
+  - name: a function written in PascalCase
+    language: rust
+    code: |
+      fn ParseInput(input: &str) -> u8 {
+          input.len() as u8
+      }
+  - name: a public function written in PascalCase
+    language: rust
+    code: |
+      pub fn BuildReport() -> u8 {
+          0
+      }
+negative:
+  - name: a function written in snake_case
+    language: rust
+    code: |
+      fn parse_input(input: &str) -> u8 {
+          input.len() as u8
+      }
+  - name: an async function written in snake_case
+    language: rust
+    code: |
+      pub async fn build_report() -> u8 {
+          0
+      }

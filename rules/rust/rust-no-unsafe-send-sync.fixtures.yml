@@ -1,0 +1,25 @@
+rule: rust-no-unsafe-send-sync
+positive:
+  - name: Send implemented by hand
+    language: rust
+    code: |
+      unsafe impl Send for RawHandle {}
+  - name: Sync implemented by hand with a comment inside
+    language: rust
+    code: |
+      unsafe impl Sync for SharedBuffer {
+          // the buffer is only reachable through the mutex
+      }
+negative:
+  - name: a normal trait implementation
+    language: rust
+    code: |
+      impl Handler for Noop {}
+  - name: an unsafe impl of another marker trait
+    language: rust
+    code: |
+      unsafe impl TrustedLen for Wrapper {}
+  - name: a safe impl of the same marker trait
+    language: rust
+    code: |
+      impl Send for Wrapper {}

@@ -1,0 +1,54 @@
+id: python-no-shadow-builtin
+title: Do not give a name of a builtin to your own variable
+message: "Pick another name: rebinding a builtin such as `list`, `id` or `type` breaks every later use of that builtin in the same scope."
+severity: minor
+quality: maintainability
+languages: [python]
+tags: [naming, shadowing]
+effort: 10m
+status: ready
+precision: ""
+utils:
+  class-body:
+    all:
+      - kind: block
+      - inside:
+          kind: class_definition
+          stopBy: neighbor
+rule:
+  any:
+    - all:
+        - pattern: $NAME = $VALUE
+        - not:
+            inside:
+              all:
+                - kind: expression_statement
+                - inside:
+                    matches: class-body
+                    stopBy: neighbor
+              stopBy: neighbor
+    - all:
+        - kind: function_definition
+        - has:
+            field: name
+            pattern: $NAME
+        - not:
+            any:
+              - inside:
+                  matches: class-body
+                  stopBy: neighbor
+              - inside:
+                  all:
+                    - kind: decorated_definition
+                    - inside:
+                        matches: class-body
+                        stopBy: neighbor
+                  stopBy: neighbor
+constraints:
+  NAME:
+    regex: ^(list|dict|set|tuple|str|int|float|bool|bytes|id|type|object|sum|min|max|len|open|input|filter|map|range|next|hash|vars|dir|print|sorted|abs|all|any|zip|iter|repr|slice)$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-shadow-builtin.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

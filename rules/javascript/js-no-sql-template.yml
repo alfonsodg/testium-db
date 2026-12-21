@@ -1,0 +1,25 @@
+id: js-no-sql-template
+title: Do not interpolate values into a SQL statement
+message: "Send the values as parameters of the query and keep the statement constant: an interpolated value changes the statement itself and can read or drop any row."
+severity: critical
+quality: security
+languages: [javascript]
+tags: [cwe-89, injection]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: $DATABASE.query($STATEMENT)
+    - pattern: $DATABASE.execute($STATEMENT)
+    - pattern: $DATABASE.raw($STATEMENT)
+constraints:
+  STATEMENT:
+    all:
+      - kind: template_string
+      - regex: '\$\{'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-sql-template.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

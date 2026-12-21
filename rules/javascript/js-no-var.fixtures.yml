@@ -1,0 +1,39 @@
+rule: js-no-var
+positive:
+  - name: a counter declared with var
+    language: javascript
+    code: |
+      export function count() {
+        var counter = 0;
+        return counter;
+      }
+  - name: several bindings declared with var
+    language: javascript
+    code: |
+      export function build() {
+        var name = "widget", size = 2;
+        return [name, size];
+      }
+negative:
+  - name: a binding declared with const
+    language: javascript
+    code: |
+      export function count() {
+        const counter = 0;
+        return counter;
+      }
+  - name: a binding declared with let
+    language: javascript
+    code: |
+      export function count() {
+        let counter = 0;
+        counter += 1;
+        return counter;
+      }
+  - name: a const binding whose name starts like var
+    language: javascript
+    code: |
+      export function build() {
+        const variable = "widget";
+        return variable;
+      }

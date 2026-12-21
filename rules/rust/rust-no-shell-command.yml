@@ -1,0 +1,24 @@
+id: rust-no-shell-command
+title: Shell command built from an argument
+message: "Run the program directly with `Command::new(program).arg(arg)`: a shell started with `-c` turns the argument into a command injection."
+severity: critical
+quality: security
+languages: [rust]
+tags: [cwe-78]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  any:
+    - pattern: Command::new($SHELL).arg("-c").arg($$$ARGS)
+    - pattern: Command::new($SHELL).arg("-c").args($$$ARGS)
+    - pattern: std::process::Command::new($SHELL).arg("-c").arg($$$ARGS)
+    - pattern: std::process::Command::new($SHELL).arg("-c").args($$$ARGS)
+constraints:
+  SHELL:
+    regex: '^"(/usr/bin/|/bin/)?(sh|bash|zsh|dash|ksh)"$'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-shell-command.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

@@ -1,0 +1,25 @@
+rule: rust-no-static-mut
+positive:
+  - name: a mutable global counter
+    language: rust
+    code: |
+      static mut COUNTER: u32 = 0;
+  - name: a mutable buffer declared inside a function
+    language: rust
+    code: |
+      fn scratch() {
+          static mut BUFFER: [u8; 16] = [0; 16];
+          store(&mut BUFFER);
+      }
+negative:
+  - name: an atomic global counter
+    language: rust
+    code: |
+      static COUNTER: AtomicU32 = AtomicU32::new(0);
+  - name: a local mutable binding
+    language: rust
+    code: |
+      fn scratch() {
+          let mut buffer = [0u8; 16];
+          buffer[0] = 1;
+      }

@@ -1,0 +1,25 @@
+rule: python-no-yaml-unsafe-load
+positive:
+  - name: yaml loaded with the default loader
+    language: python
+    code: |
+      def read_config(path):
+          with open(path) as handle:
+              return yaml.load(handle)
+  - name: explicit unsafe loader
+    language: python
+    code: |
+      def parse(text):
+          return yaml.unsafe_load(text)
+negative:
+  - name: safe loader
+    language: python
+    code: |
+      def read_config(path):
+          with open(path) as handle:
+              return yaml.safe_load(handle)
+  - name: default loader replaced by the safe one
+    language: python
+    code: |
+      def parse(text):
+          return yaml.load(text, Loader=yaml.SafeLoader)

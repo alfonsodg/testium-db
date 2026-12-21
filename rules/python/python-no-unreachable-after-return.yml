@@ -1,0 +1,22 @@
+id: python-no-unreachable-after-return
+title: Remove the code that follows a return
+message: "Delete the statements after the `return`: they never run, and they make the reader believe the function does more than it does."
+severity: major
+quality: reliability
+languages: [python]
+tags: [cwe-561, dead-code]
+effort: 5m
+status: ready
+precision: ""
+rule:
+  all:
+    - follows:
+        kind: return_statement
+        stopBy: neighbor
+    - not:
+        kind: comment
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-unreachable-after-return.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

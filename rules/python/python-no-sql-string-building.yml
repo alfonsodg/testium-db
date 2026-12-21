@@ -1,0 +1,31 @@
+id: python-no-sql-string-building
+title: Do not build a query by joining strings
+message: "Send the values as parameters: a query built with `+`, `%`, `format` or an f-string lets a value with a quote change the meaning of the statement."
+severity: critical
+quality: security
+languages: [python]
+tags: [cwe-89, injection]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  all:
+    - pattern: $HOLDER.execute($$$ARGS)
+    - has:
+        stopBy: end
+        any:
+          - pattern: $LEFT + $RIGHT
+          - pattern: $TEXT % $VALUES
+          - pattern: $TEXT.format($$$VALUES)
+          - all:
+              - kind: string
+              - has:
+                  kind: interpolation
+constraints:
+  HOLDER:
+    regex: (?i)^(cursor|cur|conn|connection|db|database|session|client|sql)$
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-sql-string-building.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

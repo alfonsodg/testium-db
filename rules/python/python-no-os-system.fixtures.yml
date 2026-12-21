@@ -1,0 +1,23 @@
+rule: python-no-os-system
+positive:
+  - name: shell command built by concatenation
+    language: python
+    code: |
+      def clean(path):
+          os.system("rm -rf " + path)
+  - name: shell command read back from a pipe
+    language: python
+    code: |
+      def list_files(directory):
+          return os.popen("ls " + directory).read()
+negative:
+  - name: argument list without a shell
+    language: python
+    code: |
+      def clean(path):
+          subprocess.run(["rm", "-rf", path], check=True)
+  - name: directory listing without a shell
+    language: python
+    code: |
+      def list_files(directory):
+          return sorted(os.listdir(directory))

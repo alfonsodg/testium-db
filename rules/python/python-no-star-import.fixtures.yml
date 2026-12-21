@@ -1,0 +1,19 @@
+rule: python-no-star-import
+positive:
+  - name: wildcard import of a module
+    language: python
+    code: |
+      from os import *
+  - name: wildcard import of a relative module
+    language: python
+    code: |
+      from .helpers import *
+negative:
+  - name: named imports
+    language: python
+    code: |
+      from os import path, getcwd
+  - name: plain import
+    language: python
+    code: |
+      import os

@@ -1,0 +1,20 @@
+id: rust-unsafe-block
+title: Unsafe block in the code
+message: "Document the invariant with a `// SAFETY:` comment and prefer a safe abstraction: an unsafe block turns a logic error into undefined behaviour."
+severity: major
+quality: security
+languages: [rust]
+tags: [cwe-119]
+effort: 30m
+status: ready
+precision: ""
+rule:
+  pattern: "unsafe { $$$BODY }"
+overrides:
+  - paths: ["tests/**", "**/tests/**"]
+    enabled: false
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-unsafe-block.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

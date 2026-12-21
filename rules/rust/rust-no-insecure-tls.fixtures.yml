@@ -1,0 +1,33 @@
+rule: rust-no-insecure-tls
+positive:
+  - name: invalid certificates accepted
+    language: rust
+    code: |
+      fn client() -> Client {
+          let builder = Client::builder();
+          builder.danger_accept_invalid_certs(true);
+          builder.build()
+      }
+  - name: invalid hostnames accepted
+    language: rust
+    code: |
+      fn client() -> Client {
+          Client::builder()
+              .danger_accept_invalid_hostnames(true)
+              .build()
+      }
+negative:
+  - name: the check is explicitly kept
+    language: rust
+    code: |
+      fn client() -> Client {
+          let builder = Client::builder();
+          builder.danger_accept_invalid_certs(false);
+          builder.build()
+      }
+  - name: a hardened transport configuration
+    language: rust
+    code: |
+      fn client() -> Client {
+          Client::builder().use_rustls_tls().build()
+      }

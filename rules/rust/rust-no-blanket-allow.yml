@@ -1,0 +1,21 @@
+id: rust-no-blanket-allow
+title: Blanket lint suppression
+message: "Fix the warning or allow the single lint it names: a blanket `allow` also hides the next real problem in the same item."
+severity: minor
+quality: maintainability
+languages: [rust]
+tags: [smell]
+effort: 10m
+status: ready
+precision: ""
+rule:
+  all:
+    - any:
+        - kind: attribute_item
+        - kind: attribute
+    - regex: 'allow\((warnings|dead_code|unused|clippy::all)\)'
+provenance:
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-blanket-allow.yml"
+  author: "testium contributors"
+  licence: Apache-2.0
+  original: true

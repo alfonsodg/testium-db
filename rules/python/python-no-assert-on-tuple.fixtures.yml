@@ -1,0 +1,20 @@
+rule: python-no-assert-on-tuple
+positive:
+  - name: tuple without a message
+    language: python
+    code: |
+      assert (value, message)
+  - name: tuple built from two attributes
+    language: python
+    code: |
+      def check(user):
+          assert (user.name, user.age)
+negative:
+  - name: condition with a message
+    language: python
+    code: |
+      assert value, "value must be set"
+  - name: single condition
+    language: python
+    code: |
+      assert user.name
