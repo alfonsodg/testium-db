@@ -63,6 +63,7 @@ fn a_pack_carries_the_files_the_specification_names() {
     assert_eq!(manifest["version"], "0.1.0");
     assert_eq!(manifest["target_schema_version"], "1.0.0");
     assert_eq!(manifest["rule_count"].as_u64(), Some(2));
+    assert_eq!(manifest["licences"], serde_json::json!(["MIT"]));
     assert_eq!(manifest["catalogue_version"], built.catalogue_version);
     let rules = manifest["rules"]
         .as_array()
@@ -70,6 +71,7 @@ fn a_pack_carries_the_files_the_specification_names() {
     assert_eq!(rules.len(), 2);
     assert_eq!(rules[0]["id"], "python-no-eval");
     assert_eq!(rules[0]["licence"], "MIT");
+    assert_eq!(rules[0]["precision"], "");
     assert_eq!(rules[0]["provenance"]["author"], "test suite");
     assert_eq!(rules[0]["sha256"].as_str().map(str::len), Some(64));
 

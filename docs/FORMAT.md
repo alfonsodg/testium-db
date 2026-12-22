@@ -157,8 +157,10 @@ testium-db-<version>.tar.gz
 └── docs/RULES.md      # generated from the metadata
 ```
 
-There is no `SIGNATURE` yet: signing is an open decision, see
-[`docs/DECISIONS.md`](DECISIONS.md).
+Signing is detached so the tarball bytes stay deterministic: the release
+publishes `testium-db-<version>.tar.gz.sha256.minisig`, a minisign signature
+of the checksum file, and the public key at `keys/testium-db.pub`. See
+[`docs/RELEASES.md`](RELEASES.md).
 
 Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
 (`<sha256>  <file>`) and `latest.json`, the pointer to the newest version:
@@ -184,6 +186,7 @@ Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
   "target_schema_version": "1.0.0",
   "generator": "testium-db-tools/0.1.0",
   "rule_count": 90,
+  "licences": ["Apache-2.0"],
   "rules": [
     {
       "id": "python-no-bare-except",
@@ -193,6 +196,7 @@ Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
       "severity": "major",
       "quality": "reliability",
       "status": "ready",
+      "precision": "",
       "licence": "Apache-2.0",
       "provenance": {
         "source": "...",
@@ -207,8 +211,10 @@ Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
 }
 ```
 
-Rules are sorted by identifier. The manifest is validated against
-`schema/manifest.schema.json` before it is written.
+Rules are sorted by identifier. `licences` is the sorted list of the unique
+rule licences in the pack; `precision` is the measured precision published by
+the precision programme (empty until measured). The manifest is validated
+against `schema/manifest.schema.json` before it is written.
 
 ### Catalogue version
 

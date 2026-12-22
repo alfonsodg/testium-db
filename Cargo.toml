@@ -6,8 +6,9 @@ resolver = "3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
-# The licence of the database itself is still an open decision (see
-# docs/LICENSES.md). No crate is published until it is taken.
+license = "Apache-2.0"
+repository = "https://github.com/alfonsodg/testium-db"
+homepage = "https://github.com/alfonsodg/testium-db"
 publish = false
 
 [workspace.dependencies]

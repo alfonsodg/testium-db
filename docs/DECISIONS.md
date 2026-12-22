@@ -74,14 +74,34 @@ listed at the end and is *not* taken here.
    consumer has to strip the block before handing the rule over. This is a
    change in testium, which this project does not make.
 
-## Still open for the user
+## Product decisions
 
-- Licence of the database itself (proposed: Apache-2.0). Until it is decided
-  there is no `LICENSE` file and nothing is published to a registry.
-- Hosting: GitHub and which organisation. The repository is local only; no
-  remote was created and nothing was pushed.
-- Signing: whether packs are signed, with which key and tooling. The pack
-  format reserves the place (`SIGNATURE`) but the builder writes none.
-- Whether a pack may mix licences or packs are split per licence. Today a pack
-  mixes them and the manifest records the licence of every rule.
-- How the precision programme publishes its data next to the rules.
+1. **The database is Apache-2.0.** `LICENSE` carries the Apache License 2.0
+   text, `Cargo.toml` declares `license = "Apache-2.0"`, and the README and
+   `docs/LICENSES.md` state it. Rules keep their own provenance licence; the
+   seed rules are Apache-2.0 because they come from testium. The tools remain
+   `publish = false` so a crate cannot be pushed to a registry by accident.
+2. **Hosting is GitHub at `alfonsodg/testium-db`.** The repository is public,
+   contributions arrive as pull requests, and each published pack version is a
+   GitHub Release asset. The local checkout keeps `origin` pointing at that
+   repository.
+3. **Packs are signed with minisign.** The release signs the checksum file:
+   `testium-db-<version>.tar.gz.sha256` produces
+   `testium-db-<version>.tar.gz.sha256.minisig`. A consumer verifies the
+   signature with the public key at `keys/testium-db.pub` before checking the
+   SHA-256 of the tarball. The private key is offline with the maintainer and
+   never enters the repository, a CI variable or an artifact. The key has not
+   been provisioned yet; the release steps in
+   [`RELEASES.md`](RELEASES.md) fail closed when the key or secret is missing,
+   and releases made before provisioning are marked unsigned.
+4. **One pack may mix the allowed licences.** Splitting per licence would
+   multiply versions and break the single `latest.json` pointer. The manifest
+   carries `licences`, a sorted list of the unique SPDX identifiers used by
+   the pack, and every rule entry carries its own `licence`; a consumer can
+   filter or refuse rules it does not accept.
+5. **The precision programme publishes in the rule and the manifest.** Each
+   measurement is a pull request that fills the rule's `precision` field
+   (empty means not measured yet). `manifest.json` repeats `precision` per
+   rule, and the generated `docs/RULES.md`, carried inside the pack, renders
+   it next to the rule. There is no separate precision file to drift out of
+   sync.

@@ -4,6 +4,7 @@
 //! the same catalogue produces the same bytes. The tar metadata is normalised
 //! (mode, owner, modification time) and the gzip header carries no date.
 
+use std::collections::BTreeSet;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -55,6 +56,7 @@ struct ManifestRule {
     severity: String,
     quality: String,
     status: String,
+    precision: String,
     licence: String,
     provenance: Provenance,
     sha256: String,
@@ -70,6 +72,7 @@ struct Manifest {
     target_schema_version: String,
     generator: String,
     rule_count: usize,
+    licences: Vec<String>,
     rules: Vec<ManifestRule>,
 }
 
@@ -233,6 +236,7 @@ fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &st
                 severity: rule_meta.severity.name().to_string(),
                 quality: rule_meta.quality.name().to_string(),
                 status: rule_meta.status.name().to_string(),
+                precision: rule_meta.precision.clone(),
                 licence: rule_meta.provenance.licence.clone(),
                 provenance: rule_meta.provenance.clone(),
                 sha256: rule.sha256.clone(),
@@ -241,6 +245,12 @@ fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &st
         })
         .collect();
     rules.sort_by(|left, right| left.id.cmp(&right.id));
+    let licences: Vec<String> = rules
+        .iter()
+        .map(|rule| rule.licence.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
 
     Manifest {
         pack: meta.pack.clone(),
@@ -249,6 +259,7 @@ fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &st
         target_schema_version: meta.target_schema_version.clone(),
         generator: GENERATOR.to_string(),
         rule_count: rules.len(),
+        licences,
         rules,
     }
 }

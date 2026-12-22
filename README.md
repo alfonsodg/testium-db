@@ -131,13 +131,31 @@ testium-db/
 └── .github/workflows/ # continuous integration
 ```
 
-## Open decisions
+## Decisions
 
-- Licence of the database itself (proposed: Apache-2.0).
-- Hosting: GitHub (public, open source) and which organisation.
-- Signing: whether packs are signed, and with which key and tooling.
-- Whether a pack may mix licences or packs are split per licence.
-- How the precision programme publishes its data next to the rules.
+- **Licence of the database:** Apache-2.0 for the tools, the schemas, the
+  documentation and the seed rules; every rule still declares its own licence
+  in its provenance block, and third-party contributions keep their declared
+  allowed licence.
+- **Hosting:** public on GitHub at
+  <https://github.com/alfonsodg/testium-db>; issues and pull requests live
+  there and published packs are attached to GitHub Releases.
+- **Signing:** published packs carry a detached minisign signature of their
+  `.sha256` checksum file, named
+  `testium-db-<version>.tar.gz.sha256.minisig`. The public key is published at
+  `keys/testium-db.pub`; the private key is held offline by the maintainer and
+  never lives in the repository or in CI. The key has not been provisioned
+  yet; until it is, releases are marked unsigned.
+- **Mixed licences:** one pack may mix the allowed licences. The manifest
+  records every rule's licence and a sorted `licences` summary, so a consumer
+  can accept or refuse individual rules.
+- **Precision data:** the precision programme publishes one `precision` value
+  per rule in the rule file itself; the manifest repeats it per rule and
+  `docs/RULES.md` (also inside the pack) renders it next to the rule. Empty
+  means not measured yet.
+
+See [`docs/DECISIONS.md`](docs/DECISIONS.md) for the full record and
+[`docs/RELEASES.md`](docs/RELEASES.md) for the release and signing steps.
 
 ## Status
 
@@ -151,11 +169,14 @@ Implemented and validated:
 - **Seed content** (`rules/`): 90 rules — 30 Rust, 30 Python, 15 TypeScript and
   15 JavaScript — migrated from the testium catalogue with their fixtures and
   a provenance block; see [`docs/SEED.md`](docs/SEED.md).
+- **Licence** (`LICENSE`): Apache-2.0.
 - **Continuous integration** (`.github/workflows/ci.yml`): format, lint, tests,
   validation, licence gate, fixtures, generated documentation and a
   deterministic pack build on every change.
 
-The repository is local only: no remote was created and nothing was pushed.
+The repository is published at
+<https://github.com/alfonsodg/testium-db>; the `main` branch carries the
+validated catalogue and every pack version is a GitHub Release asset.
 
 Documentation: [`CONTRIBUTING.md`](CONTRIBUTING.md) (how to propose a rule and
 what the pipeline checks), [`docs/FORMAT.md`](docs/FORMAT.md) (the rule and pack

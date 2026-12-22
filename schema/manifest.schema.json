@@ -12,6 +12,7 @@
     "target_schema_version",
     "generator",
     "rule_count",
+    "licences",
     "rules"
   ],
   "properties": {
@@ -45,10 +46,20 @@
       "type": "integer",
       "minimum": 0
     },
+    "licences": {
+      "description": "Sorted SPDX identifiers of the licences of the rules of the pack.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "rules": {
       "description": "One entry per rule, sorted by identifier.",
       "type": "array",
-      "items": { "$ref": "#/$defs/ruleEntry" }
+      "items": {
+        "$ref": "#/$defs/ruleEntry"
+      }
     }
   },
   "$defs": {
@@ -66,7 +77,8 @@
         "licence",
         "provenance",
         "sha256",
-        "fixtures_sha256"
+        "fixtures_sha256",
+        "precision"
       ],
       "properties": {
         "id": {
@@ -87,17 +99,42 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "enum": ["rust", "python", "javascript", "typescript"]
+            "enum": [
+              "rust",
+              "python",
+              "javascript",
+              "typescript"
+            ]
           }
         },
         "severity": {
-          "enum": ["blocker", "critical", "major", "minor", "info"]
+          "enum": [
+            "blocker",
+            "critical",
+            "major",
+            "minor",
+            "info"
+          ]
         },
         "quality": {
-          "enum": ["security", "reliability", "maintainability", "performance"]
+          "enum": [
+            "security",
+            "reliability",
+            "maintainability",
+            "performance"
+          ]
         },
         "status": {
-          "enum": ["ready", "beta", "deprecated"]
+          "enum": [
+            "ready",
+            "beta",
+            "deprecated"
+          ]
+        },
+        "precision": {
+          "description": "Measured precision of the rule; empty until the precision programme measures it.",
+          "type": "string",
+          "maxLength": 200
         },
         "licence": {
           "description": "SPDX identifier of the rule text.",
@@ -107,14 +144,36 @@
         "provenance": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["source", "author", "licence", "original"],
+          "required": [
+            "source",
+            "author",
+            "licence",
+            "original"
+          ],
           "properties": {
-            "source": { "type": "string", "minLength": 1 },
-            "author": { "type": "string", "minLength": 1 },
-            "licence": { "type": "string", "minLength": 1 },
-            "original": { "type": "boolean" },
-            "source_licence": { "type": "string", "minLength": 1 },
-            "notes": { "type": "string", "minLength": 1 }
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "author": {
+              "type": "string",
+              "minLength": 1
+            },
+            "licence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "original": {
+              "type": "boolean"
+            },
+            "source_licence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "sha256": {

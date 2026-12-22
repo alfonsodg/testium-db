@@ -71,16 +71,18 @@ validator checks them (`provenance.source_licence`, `provenance.notes`).
 
 ## The licence of the database itself
 
-This is still an open decision; Apache-2.0 is proposed. Until it is taken:
+The database is **Apache-2.0** (`LICENSE`). The workspace declares
+`license = "Apache-2.0"`; the crates stay `publish = false`, so nothing can be
+published to a registry by accident. Every rule carries its own licence, which
+is what the pack manifest records.
 
-- there is no `LICENSE` file in the repository;
-- the crates declare no licence and are marked `publish = false`, so nothing
-  can be published to a registry by accident;
-- every rule carries its own licence, which is what the pack manifest records.
+## Mixed licences and signing
 
-## Open questions
+A pack may mix the allowed licences. The manifest records every rule's
+`licence` and a sorted `licences` summary, so a consumer can filter or refuse
+what it does not accept.
 
-- Whether a pack may mix licences or packs are split per licence. Today a pack
-  mixes them: the manifest records the licence of every rule, so a consumer can
-  filter or refuse what it does not accept.
-- Whether packs are signed, and with which key and tooling.
+Published packs are signed with minisign: the detached signature
+`testium-db-<version>.tar.gz.sha256.minisig` covers the checksum file, and the
+public key lives at `keys/testium-db.pub`. See
+[`DECISIONS.md`](DECISIONS.md) and [`RELEASES.md`](RELEASES.md).
