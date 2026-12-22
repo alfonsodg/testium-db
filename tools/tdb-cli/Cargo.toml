@@ -4,6 +4,8 @@ description = "Command line of the testium-db catalogue tools"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish.workspace = true
 
 [[bin]]

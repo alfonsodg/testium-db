@@ -8,7 +8,6 @@ edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
 repository = "https://github.com/alfonsodg/testium-db"
-homepage = "https://github.com/alfonsodg/testium-db"
 publish = false
 
 [workspace.dependencies]
