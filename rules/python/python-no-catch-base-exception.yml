@@ -7,13 +7,13 @@ languages: [python]
 tags: [cwe-755, exception-handling]
 effort: 10m
 status: ready
-precision: ""
+precision: low
 rule:
   all:
     - kind: except_clause
     - regex: ^except\s*(\(\s*)?BaseException\b
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-catch-base-exception.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/python/python-no-catch-base-exception.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

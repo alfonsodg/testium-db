@@ -3,7 +3,10 @@
 
 mod common;
 
-use common::{Sandbox, eval_fixtures, eval_rule, fixtures, rule, unwrap_fixtures, unwrap_rule};
+use common::{
+    STANDARDS, Sandbox, eval_fixtures, eval_rule, fixtures, rule, rule_with_standards,
+    unwrap_fixtures, unwrap_rule,
+};
 use tdb_core::{Violation, run_catalogue};
 
 #[test]
@@ -225,6 +228,160 @@ fn a_security_rule_without_a_cwe_tag_is_rejected() {
     );
 
     assert!(sandbox.codes().contains(&"rule.security_cwe"));
+}
+
+#[test]
+fn a_rule_with_standards_passes_every_check() {
+    let sandbox = Sandbox::new("standards");
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &eval_rule("python-no-eval"),
+        &eval_fixtures("python-no-eval"),
+    );
+
+    assert_eq!(sandbox.codes(), Vec::<&str>::new());
+}
+
+#[test]
+fn a_rule_of_another_quality_may_declare_standards() {
+    let sandbox = Sandbox::new("standards-optional");
+    let content = rule_with_standards(
+        "rust-no-unwrap",
+        "rust",
+        "reliability",
+        "cwe-755",
+        STANDARDS,
+        "  pattern: $EXPR.unwrap()\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "rust",
+        "rust-no-unwrap",
+        &content,
+        &unwrap_fixtures("rust-no-unwrap"),
+    );
+
+    assert_eq!(sandbox.codes(), Vec::<&str>::new());
+}
+
+#[test]
+fn a_security_rule_without_standards_is_rejected() {
+    let sandbox = Sandbox::new("standards-missing");
+    let content = rule(
+        "python-no-eval",
+        "python",
+        "security",
+        "cwe-95",
+        "  pattern: eval($CODE)\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &content,
+        &eval_fixtures("python-no-eval"),
+    );
+
+    assert!(sandbox.codes().contains(&"rule.standards_missing"));
+}
+
+#[test]
+fn a_security_rule_without_a_cwe_identifier_is_rejected() {
+    let sandbox = Sandbox::new("standards-without-cwe");
+    let content = rule_with_standards(
+        "python-no-eval",
+        "python",
+        "security",
+        "cwe-95",
+        "standards:\n  owasp-2021: [A03]\n  owasp-2025: [A05]\n",
+        "  pattern: eval($CODE)\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &content,
+        &eval_fixtures("python-no-eval"),
+    );
+
+    let codes = sandbox.codes();
+    assert!(codes.contains(&"rule.standards_cwe"), "{codes:?}");
+    assert!(!codes.contains(&"rule.standards_owasp"), "{codes:?}");
+}
+
+#[test]
+fn a_security_rule_without_an_owasp_category_is_rejected() {
+    let sandbox = Sandbox::new("standards-without-owasp");
+    let content = rule_with_standards(
+        "python-no-eval",
+        "python",
+        "security",
+        "cwe-95",
+        "standards:\n  cwe: [CWE-95]\n",
+        "  pattern: eval($CODE)\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &content,
+        &eval_fixtures("python-no-eval"),
+    );
+
+    let codes = sandbox.codes();
+    assert!(codes.contains(&"rule.standards_owasp"), "{codes:?}");
+    assert!(!codes.contains(&"rule.standards_cwe"), "{codes:?}");
+}
+
+#[test]
+fn an_owasp_code_outside_the_top_ten_is_rejected() {
+    let sandbox = Sandbox::new("standards-bad-owasp");
+    let content = rule_with_standards(
+        "python-no-eval",
+        "python",
+        "security",
+        "cwe-95",
+        "standards:\n  cwe: [CWE-95]\n  owasp-2021: [A11]\n",
+        "  pattern: eval($CODE)\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &content,
+        &eval_fixtures("python-no-eval"),
+    );
+
+    let violations = sandbox.violations();
+    assert!(
+        violations
+            .iter()
+            .any(|violation| violation.code == "schema.rule" && violation.message.contains("A11")),
+        "{violations:?}"
+    );
+}
+
+#[test]
+fn a_cwe_identifier_outside_the_shape_is_rejected() {
+    let sandbox = Sandbox::new("standards-bad-cwe");
+    let content = rule_with_standards(
+        "python-no-eval",
+        "python",
+        "security",
+        "cwe-95",
+        "standards:\n  cwe: [95]\n  owasp-2021: [A03]\n",
+        "  pattern: eval($CODE)\n",
+        "MIT",
+    );
+    sandbox.valid_rule(
+        "python",
+        "python-no-eval",
+        &content,
+        &eval_fixtures("python-no-eval"),
+    );
+
+    assert!(sandbox.codes().contains(&"schema.rule"));
 }
 
 #[test]

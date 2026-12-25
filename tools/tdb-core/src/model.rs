@@ -171,6 +171,26 @@ pub struct Override {
     pub severity: Option<Severity>,
 }
 
+/// CWE and OWASP Top 10 mapping of a rule.
+///
+/// The shape of the mapping — the identifiers of a CWE, the categories of the
+/// OWASP Top 10 and the absence of duplicates — is enforced by
+/// `schema/rule.schema.json`. The validator demands the block of a security
+/// rule; see [`crate::validate`].
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Standards {
+    /// CWE identifiers, such as `CWE-78`.
+    #[serde(default)]
+    pub cwe: Vec<String>,
+    /// Categories of the OWASP Top 10 2021 edition, such as `A03`.
+    #[serde(default, rename = "owasp-2021")]
+    pub owasp_2021: Vec<String>,
+    /// Categories of the OWASP Top 10 2025 edition, such as `A05`.
+    #[serde(default, rename = "owasp-2025")]
+    pub owasp_2025: Vec<String>,
+}
+
 /// Where a rule comes from and under which licence it is published.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -218,6 +238,9 @@ pub struct RuleFile {
     pub status: Status,
     /// Measured precision, empty until the precision programme fills it.
     pub precision: String,
+    /// CWE and OWASP Top 10 mapping; required of every security rule.
+    #[serde(default)]
+    pub standards: Option<Standards>,
     /// ast-grep rule core.
     pub rule: SerializableRule,
     /// Metavariable constraints of the core.
@@ -265,6 +288,8 @@ pub struct RuleMeta {
     pub status: Status,
     /// Measured precision, empty until the precision programme fills it.
     pub precision: String,
+    /// CWE and OWASP Top 10 mapping; required of every security rule.
+    pub standards: Option<Standards>,
     /// Per-path overrides.
     pub overrides: Vec<Override>,
     /// Where the rule comes from and under which licence.
@@ -292,6 +317,7 @@ impl RuleFile {
             effort: self.effort,
             status: self.status,
             precision: self.precision,
+            standards: self.standards,
             overrides: self.overrides,
             provenance: self.provenance,
         };

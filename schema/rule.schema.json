@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:testium-db:schema:rule:1.0.0",
+  "$id": "urn:testium-db:schema:rule:1.1.0",
   "title": "testium-db rule",
   "description": "One rule of the catalogue: metadata, ast-grep core, provenance and licence. Unknown fields are rejected.",
   "type": "object",
@@ -85,6 +85,10 @@
       "type": "string",
       "maxLength": 200
     },
+    "standards": {
+      "description": "CWE identifiers and OWASP Top 10 categories the rule maps its findings to; required of a security rule.",
+      "$ref": "#/$defs/standards"
+    },
     "rule": {
       "description": "ast-grep rule core: atomic, relational or composite. It is compiled by the fixture runner, not by this schema.",
       "type": "object",
@@ -127,6 +131,39 @@
     }
   },
   "$defs": {
+    "standards": {
+      "description": "Standards a rule maps its findings to. A security rule has to declare at least one CWE identifier and one OWASP Top 10 category of either edition.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cwe": {
+          "description": "CWE identifiers, such as `CWE-78`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^CWE-[0-9]+$",
+            "maxLength": 32
+          }
+        },
+        "owasp-2021": {
+          "description": "Categories of the OWASP Top 10 2021 edition.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]
+          }
+        },
+        "owasp-2025": {
+          "description": "Categories of the OWASP Top 10 2025 edition.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]
+          }
+        }
+      }
+    },
     "provenance": {
       "description": "What makes the database auditable: where the rule comes from and under which licence.",
       "type": "object",

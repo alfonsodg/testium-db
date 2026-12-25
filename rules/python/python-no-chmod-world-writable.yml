@@ -5,8 +5,12 @@ severity: major
 quality: security
 languages: [python]
 tags: [cwe-732, permissions]
+standards:
+  cwe: [CWE-732]
+  owasp-2021: [A05]
+  owasp-2025: [A02]
 effort: 10m
-status: ready
+status: beta
 precision: ""
 rule:
   pattern: os.chmod($PATH, $MODE)
@@ -14,7 +18,7 @@ constraints:
   MODE:
     regex: ^(0o|0)?0?777$
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-chmod-world-writable.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/python/python-no-chmod-world-writable.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

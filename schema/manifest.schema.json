@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:testium-db:schema:manifest:1.0.0",
+  "$id": "urn:testium-db:schema:manifest:1.1.0",
   "title": "testium-db pack manifest",
   "description": "Manifest of a pack: what it is, which knowledge it carries and how to verify it.",
   "type": "object",
@@ -63,6 +63,39 @@
     }
   },
   "$defs": {
+    "standards": {
+      "description": "Standards a rule maps its findings to. A security rule has to declare at least one CWE identifier and one OWASP Top 10 category of either edition.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cwe": {
+          "description": "CWE identifiers, such as `CWE-78`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^CWE-[0-9]+$",
+            "maxLength": 32
+          }
+        },
+        "owasp-2021": {
+          "description": "Categories of the OWASP Top 10 2021 edition.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]
+          }
+        },
+        "owasp-2025": {
+          "description": "Categories of the OWASP Top 10 2025 edition.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]
+          }
+        }
+      }
+    },
     "ruleEntry": {
       "type": "object",
       "additionalProperties": false,
@@ -135,6 +168,10 @@
           "description": "Measured precision of the rule; empty until the precision programme measures it.",
           "type": "string",
           "maxLength": 200
+        },
+        "standards": {
+          "description": "Standards the rule maps its findings to; present only when the rule declares them.",
+          "$ref": "#/$defs/standards"
         },
         "licence": {
           "description": "SPDX identifier of the rule text.",

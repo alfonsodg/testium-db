@@ -180,9 +180,10 @@ validated catalogue and every pack version is a GitHub Release asset.
 
 Documentation: [`CONTRIBUTING.md`](CONTRIBUTING.md) (how to propose a rule and
 what the pipeline checks), [`docs/FORMAT.md`](docs/FORMAT.md) (the rule and pack
-formats), [`docs/LICENSES.md`](docs/LICENSES.md) (the gate and the provenance
-rules), [`docs/DECISIONS.md`](docs/DECISIONS.md) (what was decided where the
-specification was open, and what is still open for the user).
+formats), [`docs/SYNC.md`](docs/SYNC.md) (how the rules are kept in step with
+the testium catalogue), [`docs/LICENSES.md`](docs/LICENSES.md) (the gate and the
+provenance rules), [`docs/DECISIONS.md`](docs/DECISIONS.md) (what was decided
+where the specification was open, and what is still open for the user).
 
 Run the checks with `cargo run -p tdb-cli -- validate`, `licence`, `fixtures`,
 `docs` and `pack`.
@@ -215,8 +216,8 @@ share one map.
    - permissions: world-writable files, permissive CORS, missing CSRF
      protection
    - output: unescaped output, XSS sinks, cleartext URLs
-   - every security rule carries at least one CWE tag, and an OWASP tag when
-     one applies
+   - every security rule carries at least one CWE tag, and a `standards` block
+     with a CWE identifier and an OWASP Top 10 category
 
 3. **Mantenibilidad** — `quality: maintainability`
    - complexity and nesting, duplicated branches, unreachable code

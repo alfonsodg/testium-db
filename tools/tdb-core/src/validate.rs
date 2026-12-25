@@ -137,13 +137,15 @@ fn validate_rule(
         out.push(Violation::new(code, &rule.rel_path, problem.to_string()));
     }
 
-    if meta.quality == Quality::Security && !meta.tags.iter().any(|tag| is_cwe_tag(tag)) {
+    if is_security(meta) && !meta.tags.iter().any(|tag| is_cwe_tag(tag)) {
         out.push(Violation::new(
             "rule.security_cwe",
             &rule.rel_path,
             "a security rule must carry at least one `cwe-<number>` tag",
         ));
     }
+
+    check_standards(meta, &rule.rel_path, out);
 
     if !meta.provenance.original {
         match &meta.provenance.source_licence {
@@ -243,6 +245,53 @@ fn validate_fixtures(
                 format!("the case name `{name}` is used {count} times"),
             ));
         }
+    }
+}
+
+/// Whether a rule is a security rule: its quality is security, or it carries
+/// the `security` tag.
+fn is_security(meta: &RuleMeta) -> bool {
+    meta.quality == Quality::Security
+        || meta
+            .tags
+            .iter()
+            .any(|tag| tag.eq_ignore_ascii_case("security"))
+}
+
+/// Check the standards of a rule.
+///
+/// The schema checks the shape of the block — CWE identifiers, OWASP categories
+/// and no duplicates. What it cannot express is that a security rule needs one:
+/// at least a CWE identifier and an OWASP Top 10 category of either edition.
+fn check_standards(meta: &RuleMeta, path: &str, out: &mut Vec<Violation>) {
+    if !is_security(meta) {
+        return;
+    }
+    let Some(standards) = &meta.standards else {
+        out.push(Violation::new(
+            "rule.standards_missing",
+            path,
+            "a security rule declares no `standards`; add a CWE identifier and an OWASP Top 10 \
+             category, such as `standards` with `cwe: [CWE-78]`, `owasp-2021: [A03]` and \
+             `owasp-2025: [A05]`",
+        ));
+        return;
+    };
+    if standards.cwe.is_empty() {
+        out.push(Violation::new(
+            "rule.standards_cwe",
+            path,
+            "a security rule declares no CWE identifier (`standards.cwe`); add at least one, \
+             such as `CWE-78`",
+        ));
+    }
+    if standards.owasp_2021.is_empty() && standards.owasp_2025.is_empty() {
+        out.push(Violation::new(
+            "rule.standards_owasp",
+            path,
+            "a security rule declares no OWASP Top 10 category (`standards.owasp-2021` or \
+             `standards.owasp-2025`); add at least one, such as `A03`",
+        ));
     }
 }
 

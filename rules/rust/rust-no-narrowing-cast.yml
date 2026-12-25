@@ -7,14 +7,14 @@ languages: [rust]
 tags: [cwe-681]
 effort: 20m
 status: ready
-precision: ""
+precision: low
 rule:
   pattern: $VALUE as $TYPE
 constraints:
   TYPE:
     regex: '^(u8|i8|u16|i16)$'
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-narrowing-cast.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/rust/rust-no-narrowing-cast.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

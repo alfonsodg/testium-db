@@ -5,13 +5,17 @@ severity: major
 quality: security
 languages: [javascript]
 tags: [cwe-345, messaging]
+standards:
+  cwe: [CWE-345]
+  owasp-2021: [A08]
+  owasp-2025: [A08]
 effort: 15m
-status: ready
+status: beta
 precision: ""
 rule:
   pattern: $TARGET.postMessage($MESSAGE, "*")
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/javascript/js-no-postmessage-wildcard.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/javascript/js-no-postmessage-wildcard.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

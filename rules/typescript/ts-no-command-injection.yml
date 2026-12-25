@@ -5,8 +5,12 @@ severity: critical
 quality: security
 languages: [typescript]
 tags: [cwe-78, injection]
+standards:
+  cwe: [CWE-78]
+  owasp-2021: [A03]
+  owasp-2025: [A05]
 effort: 30m
-status: ready
+status: beta
 precision: ""
 rule:
   any:
@@ -20,7 +24,7 @@ constraints:
       - kind: template_string
       - regex: '\$\{'
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-command-injection.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/typescript/ts-no-command-injection.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

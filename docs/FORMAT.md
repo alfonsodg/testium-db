@@ -18,6 +18,9 @@ evaluator that implements the subset of keywords they use and **refuses** a
 schema that uses any other keyword, so nothing can be silently ignored. The
 supported keywords are listed in `tools/tdb-core/src/schema.rs`.
 
+How the rules are kept in step with the catalogue of testium is described in
+[`docs/SYNC.md`](SYNC.md).
+
 ## Rule file
 
 Path: `rules/<language>/<id>.yml`. `<language>` is one of `rust`, `python`,
@@ -33,6 +36,8 @@ severity: major               # blocker | critical | major | minor | info
 quality: reliability          # security | reliability | maintainability | performance
 languages: [rust]
 tags: [cwe-755]
+standards:                    # optional; required of a security rule
+  cwe: [CWE-755]              # this rule declares no OWASP category
 effort: 10m                   # whole number + m | h | d
 status: ready                 # ready | beta | deprecated
 precision: ""                 # filled by the precision programme
@@ -71,6 +76,8 @@ provenance:
 - `status` (required) — `ready`, `beta` or `deprecated`.
 - `precision` (required) — measured precision of the rule; empty until the
   precision programme fills it.
+- `standards` (optional, required of a security rule) — the standards the rule
+  maps its findings to; see [Standards](#standards).
 - `rule` (required) — the ast-grep rule core.
 - `constraints`, `utils`, `transform` (optional) — the parts of an ast-grep
   rule that live next to the core.
@@ -86,6 +93,43 @@ provenance:
 `matches`). The schema only requires it to be a non-empty object; the real
 check is stronger — the validator compiles the core for every language the
 rule declares, and the fixture runner compiles it again for every case.
+
+### Standards
+
+`standards` maps the findings of a rule to the standards a reviewer recognises:
+
+```yaml
+standards:
+  cwe: [CWE-78]          # CWE identifiers: `CWE-` and digits
+  owasp-2021: [A03]      # categories of the OWASP Top 10 2021
+  owasp-2025: [A05]      # categories of the OWASP Top 10 2025
+```
+
+- `cwe` — identifiers of the form `CWE-<digits>`; no duplicates.
+- `owasp-2021` and `owasp-2025` — categories `A01` to `A10` of the edition;
+  no duplicates. The two editions number their categories differently, so a
+  rule that maps to a category declares it per edition.
+- Each list may be empty, and a rule of another quality may declare the block.
+
+A **security rule** — one whose `quality` is `security`, or that carries the
+`security` tag — has to declare at least one CWE identifier and one OWASP Top 10
+category of either edition. The schema checks the shape of the block; the
+validator checks the requirement, with the codes `rule.standards_missing`,
+`rule.standards_cwe` and `rule.standards_owasp`. testium asks for a category of
+*both* editions, so a rule that has to load there declares both; the sync copies
+whatever testium declares.
+
+### Fields of the testium rule file this format does not carry
+
+The rule file of testium accepts two fields this format does not publish, and
+the sync refuses to copy a rule that declares either of them instead of
+dropping the field silently:
+
+- `fix` — the quick fix of a rule, a `title` and an ast-grep replacement
+  template. It is validated against the compiled rule core by the engine that
+  applies it, so it belongs to the analyser and not to the knowledge base.
+- `parameters` — retired in testium, which rejects a rule that still declares
+  it.
 
 ### Provenance
 
@@ -197,6 +241,11 @@ Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
       "quality": "reliability",
       "status": "ready",
       "precision": "",
+      "standards": {
+        "cwe": ["CWE-78"],
+        "owasp-2021": ["A03"],
+        "owasp-2025": ["A05"]
+      },
       "licence": "Apache-2.0",
       "provenance": {
         "source": "...",
@@ -213,7 +262,8 @@ Next to the tarball the builder writes `testium-db-<version>.tar.gz.sha256`
 
 Rules are sorted by identifier. `licences` is the sorted list of the unique
 rule licences in the pack; `precision` is the measured precision published by
-the precision programme (empty until measured). The manifest is validated
+the precision programme (empty until measured), and `standards` is the mapping
+of the rule, present only when the rule declares it. The manifest is validated
 against `schema/manifest.schema.json` before it is written.
 
 ### Catalogue version

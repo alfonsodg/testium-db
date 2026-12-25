@@ -85,6 +85,19 @@ pub fn rule(
     core: &str,
     licence: &str,
 ) -> String {
+    rule_with_standards(id, language, quality, tags, "", core, licence)
+}
+
+/// A rule that declares a `standards` block; an empty block declares none.
+pub fn rule_with_standards(
+    id: &str,
+    language: &str,
+    quality: &str,
+    tags: &str,
+    standards: &str,
+    core: &str,
+    licence: &str,
+) -> String {
     format!(
         "id: {id}\n\
          title: A rule used by the tests\n\
@@ -93,6 +106,7 @@ pub fn rule(
          quality: {quality}\n\
          languages: [{language}]\n\
          tags: [{tags}]\n\
+         {standards}\
          effort: 10m\n\
          status: ready\n\
          precision: \"\"\n\
@@ -160,15 +174,20 @@ pub fn unwrap_fixtures(id: &str) -> String {
 
 /// A Python rule that reports `eval`.
 pub fn eval_rule(id: &str) -> String {
-    rule(
+    rule_with_standards(
         id,
         "python",
         "security",
         "cwe-95",
+        STANDARDS,
         "  pattern: eval($CODE)\n",
         "MIT",
     )
 }
+
+/// The `standards` block of a security rule, with a CWE and both editions.
+pub const STANDARDS: &str =
+    "standards:\n  cwe: [CWE-95]\n  owasp-2021: [A03]\n  owasp-2025: [A05]\n";
 
 /// Fixtures of the `eval` rule.
 pub fn eval_fixtures(id: &str) -> String {

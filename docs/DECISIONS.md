@@ -29,6 +29,19 @@ listed at the end and is *not* taken here.
    `original: true` with a `source` that points at testium. A rule derived
    from a third-party source declares `original: false`, its `source_licence`
    and what changed.
+7. **`standards` travels in the rule and in the manifest.** A rule may declare
+   `standards` with `cwe`, `owasp-2021` and `owasp-2025`; the schema checks the
+   shape and the validator demands the block of a security rule — one whose
+   `quality` is `security` or that carries the `security` tag — with at least
+   one CWE identifier and one OWASP Top 10 category of either edition.
+   `manifest.json` repeats the block per rule, next to `precision`. Reason: the
+   mapping is knowledge a consumer needs to group findings by a standard, and
+   testium already declares it, so the sync copies it instead of dropping it.
+   The pack asks for a category of either edition while testium asks for both,
+   so a rule that has to load in testium still declares both; the sync copies
+   what testium declares. The rule schema is `1.1.0` and
+   `target_schema_version` moves with it: a pack whose rules carry a field the
+   published `1.0.0` schema does not accept cannot claim that schema.
 
 ## Tools
 
@@ -60,11 +73,15 @@ listed at the end and is *not* taken here.
 
 ## Seed content
 
-1. **The seed was migrated by a throwaway script, not by hand, and the script
-   is not in the repository.** Reason: it needs a local checkout of testium,
-   and nothing here may depend on testium. The source commit and the
-   provenance block are recorded in [`SEED.md`](SEED.md), which makes the
-   migration reproducible by hand.
+1. **The seed was migrated by a script, and the sync script is in the
+   repository.** The first migration used a throwaway script, which made a
+   second sync impossible to reproduce from the record alone; `tools/sync.py`
+   now reads a local checkout of testium and writes the rule files, and
+   [`SYNC.md`](SYNC.md) documents the procedure. It stays a maintenance tool:
+   nothing in the build, the tests or the pack depends on it or on testium, and
+   it reads the catalogue at the commit a ref resolves to, never at a moving
+   branch. The source commit and the provenance block are recorded in
+   [`SEED.md`](SEED.md).
 
 ## Compatibility note for the user
 

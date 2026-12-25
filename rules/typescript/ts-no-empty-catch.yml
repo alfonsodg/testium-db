@@ -7,7 +7,7 @@ languages: [typescript]
 tags: [cwe-390, error-handling]
 effort: 15m
 status: ready
-precision: ""
+precision: low
 rule:
   all:
     - kind: catch_clause
@@ -15,7 +15,7 @@ rule:
         field: body
         regex: '^\{\s*\}$'
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/typescript/ts-no-empty-catch.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/typescript/ts-no-empty-catch.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

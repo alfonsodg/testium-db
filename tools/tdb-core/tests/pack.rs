@@ -89,6 +89,32 @@ fn a_pack_carries_the_files_the_specification_names() {
 }
 
 #[test]
+fn the_manifest_carries_the_standards_of_a_rule() {
+    let sandbox = packed_sandbox("pack-standards");
+    let project = Project::new(&sandbox.root);
+    let schemas = Schemas::embedded().expect("the schemas must load");
+    let built = build(&project, &schemas);
+
+    let rules = built.manifest["rules"]
+        .as_array()
+        .expect("rules must be an array");
+    assert_eq!(rules[0]["id"], "python-no-eval");
+    assert_eq!(rules[0]["standards"]["cwe"], serde_json::json!(["CWE-95"]));
+    assert_eq!(
+        rules[0]["standards"]["owasp-2021"],
+        serde_json::json!(["A03"])
+    );
+    assert_eq!(
+        rules[0]["standards"]["owasp-2025"],
+        serde_json::json!(["A05"])
+    );
+
+    // A rule that declares no standards carries none.
+    assert_eq!(rules[1]["id"], "rust-no-unwrap");
+    assert!(rules[1]["standards"].is_null());
+}
+
+#[test]
 fn writing_a_pack_publishes_its_checksum_and_the_latest_pointer() {
     let sandbox = packed_sandbox("pack-write");
     let project = Project::new(&sandbox.root);

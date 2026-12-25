@@ -6,7 +6,7 @@ quality: reliability
 languages: [rust]
 tags: [cwe-667]
 effort: 10m
-status: ready
+status: beta
 precision: ""
 rule:
   any:
@@ -19,7 +19,7 @@ rule:
     - pattern: "let _ = $EXPR.read().unwrap();"
     - pattern: "let _ = $EXPR.write().unwrap();"
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/rust/rust-no-discarded-lock-guard.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/rust/rust-no-discarded-lock-guard.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

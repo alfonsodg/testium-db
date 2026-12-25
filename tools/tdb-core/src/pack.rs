@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::catalogue::Catalogue;
 use crate::error::Error;
 use crate::hash::sha256_hex;
-use crate::model::{PackMeta, Provenance};
+use crate::model::{PackMeta, Provenance, Standards};
 use crate::schema::Schema;
 
 /// Name the pack builder puts in the manifest.
@@ -57,6 +57,8 @@ struct ManifestRule {
     quality: String,
     status: String,
     precision: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    standards: Option<Standards>,
     licence: String,
     provenance: Provenance,
     sha256: String,
@@ -237,6 +239,7 @@ fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &st
                 quality: rule_meta.quality.name().to_string(),
                 status: rule_meta.status.name().to_string(),
                 precision: rule_meta.precision.clone(),
+                standards: rule_meta.standards.clone(),
                 licence: rule_meta.provenance.licence.clone(),
                 provenance: rule_meta.provenance.clone(),
                 sha256: rule.sha256.clone(),

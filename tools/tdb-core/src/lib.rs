@@ -24,7 +24,7 @@ pub use fixtures::{CaseKind, CaseResult, run_catalogue, run_rule};
 pub use licence::{LicenceProblem, Policy};
 pub use model::{
     FixtureCase, FixturesFile, Language, Override, PackMeta, Provenance, Quality, RuleFile,
-    RuleMeta, Severity, Status,
+    RuleMeta, Severity, Standards, Status,
 };
 pub use schema::{Schema, SchemaError, SchemaViolation};
 

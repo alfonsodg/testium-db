@@ -5,9 +5,13 @@ severity: critical
 quality: security
 languages: [python]
 tags: [cwe-89, injection]
+standards:
+  cwe: [CWE-89]
+  owasp-2021: [A03]
+  owasp-2025: [A05]
 effort: 30m
 status: ready
-precision: ""
+precision: low
 rule:
   all:
     - pattern: $HOLDER.execute($$$ARGS)
@@ -25,7 +29,7 @@ constraints:
   HOLDER:
     regex: (?i)^(cursor|cur|conn|connection|db|database|session|client|sql)$
 provenance:
-  source: "https://scovil.labtau.com/ccvass/testium/-/blob/20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e/crates/testium-rules/catalog/python/python-no-sql-string-building.yml"
+  source: "https://scovil.labtau.com/ccvass/testium/-/blob/c799f98216fe6d5a8f517c95e26561fe09e72d90/crates/testium-rules/catalog/python/python-no-sql-string-building.yml"
   author: "testium contributors"
   licence: Apache-2.0
   original: true

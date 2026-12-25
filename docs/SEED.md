@@ -30,23 +30,25 @@ enter this database as original work with a permissive licence.
 ## Where it comes from
 
 - Repository: `https://scovil.labtau.com/ccvass/testium`
-- Commit: `20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e`
+- Commit of the first migration: `20edc8dc7c37a6b1ec68d671926527c1cc5b3c7e`
 - Path in that commit: `crates/testium-rules/catalog/<language>/<id>.yml`
 
-The `source` of every rule points at the file in that commit, so a reviewer can
-compare the two texts.
+The `source` of a rule points at the file in the commit its content comes from,
+so a reviewer can compare the two texts; after a sync, that is the commit of
+the sync.
 
 ## How it was migrated
 
 The migration was done once, by a throwaway script that copied the files and
-appended the provenance block. The script is **not** part of this repository:
-it needs a local checkout of testium, and nothing in this project may depend on
-testium or on anything that only works inside the organisation. The record
-above — repository, commit, path and the provenance block — is what makes the
-migration reproducible by hand.
+appended the provenance block. The record above — repository, commit, path and
+the provenance block — is what makes that first migration reproducible by hand.
 
-If the migration is repeated later, do it the same way and record the new
-commit here.
+## How it is kept in step
+
+The seed is synced with testium from time to time, and the procedure lives in
+[`SYNC.md`](SYNC.md) with its implementation in `tools/sync.py`. The rules of
+pack `0.2.0` come from commit `c799f98216fe6d5a8f517c95e26561fe09e72d90`;
+`provenance.source` of every rule points at that commit.
 
 ## What the migration did not change
 
