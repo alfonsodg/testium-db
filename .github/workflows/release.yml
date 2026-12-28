@@ -1,0 +1,190 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Validate, build, sign and publish the signed pack
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install jq and minisign
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends jq minisign
+
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+
+      - name: Check the tag matches the catalogue version
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version catalogue.json)"
+          if [ "$GITHUB_REF_NAME" != "v${version}" ]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match catalogue.json version ${version}" >&2
+            exit 1
+          fi
+
+      - name: Check the formatting
+        run: |
+          set -euo pipefail
+          cargo fmt --all --check
+
+      - name: Lint
+        run: |
+          set -euo pipefail
+          cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test the tools
+        run: |
+          set -euo pipefail
+          cargo test --workspace
+
+      - name: Validate the catalogue
+        run: |
+          set -euo pipefail
+          cargo run --quiet -p tdb-cli -- validate
+
+      - name: Apply the licence gate
+        run: |
+          set -euo pipefail
+          cargo run --quiet -p tdb-cli -- licence
+
+      - name: Run every rule against its fixtures
+        run: |
+          set -euo pipefail
+          cargo run --quiet -p tdb-cli -- fixtures
+
+      - name: Generate the documentation
+        run: |
+          set -euo pipefail
+          cargo run --quiet -p tdb-cli -- docs
+
+      - name: The committed documentation is up to date
+        run: |
+          set -euo pipefail
+          git diff --exit-code docs/RULES.md
+
+      - name: Build the pack twice and compare the bytes
+        run: |
+          set -euo pipefail
+          cargo run --quiet -p tdb-cli -- pack --out packs
+          cargo run --quiet -p tdb-cli -- pack --out packs-again
+          cmp packs/testium-db-*.tar.gz packs-again/testium-db-*.tar.gz
+
+      - name: Sign the checksum file and verify the signature
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MINISIGN_SECRET_KEY:-}" ]; then
+            echo "error: the MINISIGN_SECRET_KEY secret is not set" >&2
+            exit 1
+          fi
+          version="$(jq -r .version catalogue.json)"
+          checksum="packs/testium-db-${version}.tar.gz.sha256"
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$MINISIGN_SECRET_KEY" | install -m 600 /dev/stdin "$key_file"
+          minisign -S -s "$key_file" -m "$checksum"
+          minisign -V -p keys/testium-db.pub -m "$checksum"
+          if command -v shred >/dev/null 2>&1; then
+            shred -u "$key_file"
+          else
+            rm -f "$key_file"
+          fi
+          trap - EXIT
+
+      - name: Write the signing provenance
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version catalogue.json)"
+          signed_file="testium-db-${version}.tar.gz.sha256"
+          signature_file="${signed_file}.minisig"
+          comment="$(head -n 1 keys/testium-db.pub)"
+          case "$comment" in
+            "untrusted comment: minisign public key "*)
+              fingerprint="${comment#untrusted comment: minisign public key }"
+              ;;
+            *)
+              echo "error: keys/testium-db.pub does not start with a minisign public key comment" >&2
+              exit 1
+              ;;
+          esac
+          if [ -z "$fingerprint" ]; then
+            echo "error: the key fingerprint in keys/testium-db.pub is empty" >&2
+            exit 1
+          fi
+          public_key="$(sed -n '2p' keys/testium-db.pub)"
+          if [ -z "$public_key" ]; then
+            echo "error: the public key line in keys/testium-db.pub is empty" >&2
+            exit 1
+          fi
+          signed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          tool_version="$(minisign -v 2>/dev/null | head -n 1 || true)"
+          case "$tool_version" in
+            "minisign "[0-9]*)
+              tool="$tool_version"
+              ;;
+            *)
+              package_version="$(dpkg-query -W -f='${Version}' minisign 2>/dev/null || true)"
+              if [ -n "$package_version" ]; then
+                tool="minisign ${package_version}"
+              else
+                tool="minisign (unknown version)"
+              fi
+              ;;
+          esac
+          jq -n \
+            --arg algorithm "minisign" \
+            --arg key_fingerprint "$fingerprint" \
+            --arg public_key "$public_key" \
+            --arg signed_file "$signed_file" \
+            --arg signature_file "$signature_file" \
+            --arg signer "testium-db maintainers" \
+            --arg signed_at "$signed_at" \
+            --arg source "GitHub Actions release workflow ${GITHUB_REF_NAME}" \
+            --arg tool "$tool" \
+            '{algorithm: $algorithm, key_fingerprint: $key_fingerprint, public_key: $public_key, signed_file: $signed_file, signature_file: $signature_file, signer: $signer, signed_at: $signed_at, source: $source, tool: $tool}' \
+            > packs/SIGNATURE.json
+
+      - name: Create the GitHub Release with the signed pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version catalogue.json)"
+          notes_file="$(mktemp)"
+          trap 'rm -f "$notes_file"' EXIT
+          awk -v version="$version" '/^## / { if (in_section) exit; if ($2 == version) { in_section = 1; next } } in_section { print }' CHANGELOG.md > "$notes_file"
+          if [ ! -s "$notes_file" ]; then
+            fingerprint="$(sed -n '1s/^untrusted comment: minisign public key //p' keys/testium-db.pub)"
+            {
+              printf 'testium-db %s\n\n' "$version"
+              printf 'Catalogue version: %s\n\n' "$version"
+              printf 'Signed with minisign; key fingerprint: %s\n' "$fingerprint"
+            } > "$notes_file"
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --title "testium-db ${version}" \
+            --notes-file "$notes_file" \
+            "packs/testium-db-${version}.tar.gz" \
+            "packs/testium-db-${version}.tar.gz.sha256" \
+            "packs/testium-db-${version}.tar.gz.sha256.minisig" \
+            "packs/latest.json" \
+            "packs/SIGNATURE.json"

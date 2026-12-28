@@ -143,9 +143,10 @@ testium-db/
 - **Signing:** published packs carry a detached minisign signature of their
   `.sha256` checksum file, named
   `testium-db-<version>.tar.gz.sha256.minisig`. The public key is published at
-  `keys/testium-db.pub`; the private key is held offline by the maintainer and
-  never lives in the repository or in CI. The key has not been provisioned
-  yet; until it is, releases are marked unsigned.
+  `keys/testium-db.pub` (fingerprint `DEC3EB8CC2763363`); the private key
+  lives only as the `MINISIGN_SECRET_KEY` GitHub Actions secret of the
+  repository, and the release workflow signs, verifies and publishes
+  `SIGNATURE.json` provenance. See [`docs/RELEASES.md`](docs/RELEASES.md).
 - **Mixed licences:** one pack may mix the allowed licences. The manifest
   records every rule's licence and a sorted `licences` summary, so a consumer
   can accept or refuse individual rules.

@@ -6,6 +6,21 @@ immutable.
 
 ## Unreleased
 
+## 0.2.1
+
+- Signed packs and provenance: the public key is committed at
+  `keys/testium-db.pub` (minisign fingerprint `DEC3EB8CC2763363`), and the
+  tag-triggered GitHub Actions release workflow signs the checksum file,
+  verifies the signature, publishes `SIGNATURE.json` provenance next to the
+  assets and creates the GitHub Release. The private key lives only as the
+  repository secret `MINISIGN_SECRET_KEY`.
+- Rule and manifest format `1.2.0`: a manifest may carry an optional
+  `signature` block with `algorithm`, `key_fingerprint`, `public_key`,
+  `signed_file` and `signature_file`; the builder emits it when the public
+  key exists in the repository root, and the schema requires all five
+  fields and rejects unknown keys when it is present. No rule content
+  changes in this version.
+
 ## 0.2.0
 
 - Synced the 90 seed rules with the testium catalogue at commit

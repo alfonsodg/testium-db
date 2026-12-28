@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:testium-db:schema:rule:1.1.0",
+  "$id": "urn:testium-db:schema:rule:1.2.0",
   "title": "testium-db rule",
   "description": "One rule of the catalogue: metadata, ast-grep core, provenance and licence. Unknown fields are rejected.",
   "type": "object",

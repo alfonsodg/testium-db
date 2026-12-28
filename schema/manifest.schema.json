@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:testium-db:schema:manifest:1.1.0",
+  "$id": "urn:testium-db:schema:manifest:1.2.0",
   "title": "testium-db pack manifest",
   "description": "Manifest of a pack: what it is, which knowledge it carries and how to verify it.",
   "type": "object",
@@ -52,6 +52,45 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "signature": {
+      "description": "Detached minisign signature of the checksum file of this pack; present only when the pack was built in a repository that carries keys/testium-db.pub.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "key_fingerprint",
+        "public_key",
+        "signed_file",
+        "signature_file"
+      ],
+      "properties": {
+        "algorithm": {
+          "description": "Signature algorithm; currently always `minisign`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "key_fingerprint": {
+          "description": "Minisign key fingerprint, such as `DEC3EB8CC2763363`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "public_key": {
+          "description": "Minisign public key, base64, from keys/testium-db.pub.",
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_file": {
+          "description": "Checksum file the signature covers, such as `testium-db-0.2.1.tar.gz.sha256`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_file": {
+          "description": "Detached signature of the signed file, `<signed_file>.minisig`.",
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "rules": {

@@ -1,13 +1,14 @@
 # Signing key
 
 `testium-db.pub` is the minisign public key that verifies the detached
-signatures of published packs:
+signatures of published packs. Its fingerprint is `DEC3EB8CC2763363`:
 
 ```bash
 minisign -V -p keys/testium-db.pub -m testium-db-<version>.tar.gz.sha256
 ```
 
-The private key is held offline by the maintainer and never enters this
-repository, a CI variable or a release artifact. The key has not been
-provisioned yet; see [`docs/RELEASES.md`](../docs/RELEASES.md). Until the
-public key is committed here, releases are marked unsigned.
+The matching private key lives only as the `MINISIGN_SECRET_KEY` GitHub
+Actions secret of the `alfonsodg/testium-db` repository. It is not in this
+repository, not on a maintainer machine and never in a release artifact.
+The release workflow signs with it and removes the temporary key file
+afterwards; see [`docs/RELEASES.md`](../docs/RELEASES.md).

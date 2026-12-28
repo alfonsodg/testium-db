@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::catalogue::Catalogue;
 use crate::error::Error;
 use crate::hash::sha256_hex;
-use crate::model::{PackMeta, Provenance, Standards};
+use crate::model::{ManifestSignature, PackMeta, Provenance, Standards};
 use crate::schema::Schema;
 
 /// Name the pack builder puts in the manifest.
@@ -75,6 +75,8 @@ struct Manifest {
     generator: String,
     rule_count: usize,
     licences: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    signature: Option<ManifestSignature>,
     rules: Vec<ManifestRule>,
 }
 
@@ -125,7 +127,9 @@ pub fn build(
     }
 
     let catalogue_version = catalogue.catalogue_version();
-    let manifest = build_manifest(catalogue, meta, &catalogue_version);
+    let file_name = format!("{}-{}.tar.gz", meta.pack, meta.version);
+    let signature = signature_for(catalogue, &file_name)?;
+    let manifest = build_manifest(catalogue, meta, &catalogue_version, signature);
     let manifest_value = serde_json::to_value(&manifest)
         .map_err(|error| Error::Invalid(format!("the manifest cannot be serialised: {error}")))?;
     let violations = manifest_schema.validate(&manifest_value);
@@ -175,7 +179,6 @@ pub fn build(
     });
 
     let bytes = compress(&files)?;
-    let file_name = format!("{}-{}.tar.gz", meta.pack, meta.version);
 
     Ok(Pack {
         sha256: sha256_hex(&bytes),
@@ -219,7 +222,12 @@ pub fn write(pack: &Pack, meta: &PackMeta, out_dir: &Path) -> Result<Vec<PathBuf
 }
 
 /// Build the manifest of a catalogue.
-fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &str) -> Manifest {
+fn build_manifest(
+    catalogue: &Catalogue,
+    meta: &PackMeta,
+    catalogue_version: &str,
+    signature: Option<ManifestSignature>,
+) -> Manifest {
     let mut rules: Vec<ManifestRule> = catalogue
         .rules
         .iter()
@@ -263,8 +271,75 @@ fn build_manifest(catalogue: &Catalogue, meta: &PackMeta, catalogue_version: &st
         generator: GENERATOR.to_string(),
         rule_count: rules.len(),
         licences,
+        signature,
         rules,
     }
+}
+
+/// Signature block for a pack, when the repository carries a public key.
+///
+/// The repository root is the parent of the rules directory, which is where
+/// `keys/testium-db.pub` lives in the published layout. When the file is
+/// absent the block is omitted, as it was before schema `1.2.0`.
+fn signature_for(
+    catalogue: &Catalogue,
+    file_name: &str,
+) -> Result<Option<ManifestSignature>, Error> {
+    let root = catalogue.rules_dir.parent().unwrap_or(Path::new(""));
+    read_signature(root, file_name)
+}
+
+/// Read the signature block from `<root>/keys/testium-db.pub`.
+///
+/// The fingerprint is parsed from the comment line
+/// (`untrusted comment: minisign public key <FINGERPRINT>`) and the public key
+/// from the second line. `signed_file` is `<pack file>.sha256` and
+/// `signature_file` is `<signed_file>.minisig`. When the public key file does
+/// not exist, `Ok(None)` is returned.
+pub fn read_signature(root: &Path, file_name: &str) -> Result<Option<ManifestSignature>, Error> {
+    let path = root.join("keys/testium-db.pub");
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Ok(Some(parse_public_key(&path, &text, file_name)?)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(Error::read(path.display().to_string(), error)),
+    }
+}
+
+/// Parse a minisign public key file into a manifest signature block.
+fn parse_public_key(path: &Path, text: &str, file_name: &str) -> Result<ManifestSignature, Error> {
+    let invalid = |message: &str| {
+        Error::parse(
+            path.display().to_string(),
+            format!("the minisign public key is not usable: {message}"),
+        )
+    };
+    let mut lines = text.lines();
+    let comment = lines.next().ok_or_else(|| {
+        invalid("the file is empty; expected a comment line and a public key line")
+    })?;
+    let fingerprint = comment
+        .strip_prefix("untrusted comment: minisign public key ")
+        .ok_or_else(|| invalid("the first line is not a minisign public key comment"))?
+        .trim();
+    if fingerprint.is_empty() {
+        return Err(invalid("the fingerprint in the comment line is empty"));
+    }
+    let public_key = lines
+        .next()
+        .ok_or_else(|| invalid("the public key line is missing"))?
+        .trim();
+    if public_key.is_empty() {
+        return Err(invalid("the public key line is empty"));
+    }
+    let signed_file = format!("{file_name}.sha256");
+    let signature_file = format!("{signed_file}.minisig");
+    Ok(ManifestSignature {
+        algorithm: "minisign".to_string(),
+        key_fingerprint: fingerprint.to_string(),
+        public_key: public_key.to_string(),
+        signed_file,
+        signature_file,
+    })
 }
 
 /// Render `CHECKSUMS.txt`: one line per file, sorted by path.

@@ -205,6 +205,16 @@ pub fn eval_fixtures(id: &str) -> String {
     )
 }
 
+/// The committed minisign public key of the repository.
+pub const SIGNING_PUBLIC_KEY: &str = "untrusted comment: minisign public key DEC3EB8CC2763363\n\
+     RWRjM3bCjOvD3jQXFzGj6aV5jbL2tr283/6W8ylD5D7QgNW6BoM+sVvF\n";
+
+/// Write the minisign public key into a sandbox, as the repository carries it
+/// at `keys/testium-db.pub`.
+pub fn write_signing_key(sandbox: &Sandbox) {
+    sandbox.write("keys/testium-db.pub", SIGNING_PUBLIC_KEY);
+}
+
 /// A catalogue with two rules in two languages, ready to be packed.
 pub fn packed_sandbox(name: &str) -> Sandbox {
     let sandbox = Sandbox::new(name);

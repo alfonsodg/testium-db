@@ -266,6 +266,36 @@ the precision programme (empty until measured), and `standards` is the mapping
 of the rule, present only when the rule declares it. The manifest is validated
 against `schema/manifest.schema.json` before it is written.
 
+### Signature block (schema 1.2.0)
+
+Since schema `1.2.0` — the `$id` of both `schema/rule.schema.json` and
+`schema/manifest.schema.json`, and the `target_schema_version` of pack
+`0.2.1` — a manifest may carry an optional root `signature` block naming
+the detached signature of the checksum file:
+
+```json
+"signature": {
+  "algorithm": "minisign",
+  "key_fingerprint": "DEC3EB8CC2763363",
+  "public_key": "RWRjM3bCjOvD3jQXFzGj6aV5jbL2tr283/6W8ylD5D7QgNW6BoM+sVvF",
+  "signed_file": "testium-db-0.2.1.tar.gz.sha256",
+  "signature_file": "testium-db-0.2.1.tar.gz.sha256.minisig"
+}
+```
+
+- When `signature` is present, the schema requires all five fields as
+  strings and rejects unknown keys inside the block.
+- The pack builder emits the block when `keys/testium-db.pub` exists in the
+  repository root: the fingerprint comes from the comment line
+  (`untrusted comment: minisign public key <FINGERPRINT>`), the public key
+  from the second line, `signed_file` is `<pack file>.sha256` and
+  `signature_file` is `<signed_file>.minisig`. When the public key file is
+  absent, the block is omitted, as it was before schema `1.2.0`.
+- The block is static — it carries no timestamp — so a signed pack is still
+  deterministic. When the pack was signed is recorded only in the
+  `SIGNATURE.json` release provenance, next to the published assets; see
+  [`docs/RELEASES.md`](RELEASES.md).
+
 ### Catalogue version
 
 The catalogue version is the SHA-256 of a text built from every rule file,

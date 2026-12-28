@@ -353,6 +353,27 @@ pub struct FixturesFile {
     pub negative: Vec<FixtureCase>,
 }
 
+/// Detached-signature information published in the manifest.
+///
+/// The block names the minisign signature of the pack's checksum file and the
+/// public key that verifies it. It carries no timestamp, so a signed manifest
+/// is still deterministic.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManifestSignature {
+    /// Signature algorithm; currently always `minisign`.
+    pub algorithm: String,
+    /// Minisign key fingerprint, from the public key comment line.
+    pub key_fingerprint: String,
+    /// Minisign public key, base64, from the second line of the public key file.
+    pub public_key: String,
+    /// Checksum file the signature covers, for example
+    /// `testium-db-0.2.1.tar.gz.sha256`.
+    pub signed_file: String,
+    /// Detached signature of that file, `<signed_file>.minisig`.
+    pub signature_file: String,
+}
+
 /// Metadata of a pack, read from `catalogue.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]

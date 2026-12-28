@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{Sandbox, build, packed_sandbox, walk};
+use common::{Sandbox, build, packed_sandbox, walk, write_signing_key};
 use tdb_core::{Project, Schemas, pack};
 
 #[test]
@@ -156,4 +156,88 @@ fn the_documentation_is_generated_from_the_metadata() {
     assert!(first.contains("python-no-eval"));
     assert!(first.contains(&catalogue.catalogue_version()));
     assert!(first.contains("Do not edit by hand"));
+}
+
+#[test]
+fn a_pack_carries_the_signature_block_when_the_public_key_exists() {
+    let sandbox = packed_sandbox("pack-signature");
+    write_signing_key(&sandbox);
+    let project = Project::new(&sandbox.root);
+    let schemas = Schemas::embedded().expect("the schemas must load");
+    let built = build(&project, &schemas);
+
+    assert_eq!(
+        built.manifest["signature"],
+        serde_json::json!({
+            "algorithm": "minisign",
+            "key_fingerprint": "DEC3EB8CC2763363",
+            "public_key": "RWRjM3bCjOvD3jQXFzGj6aV5jbL2tr283/6W8ylD5D7QgNW6BoM+sVvF",
+            "signed_file": "testium-db-0.1.0.tar.gz.sha256",
+            "signature_file": "testium-db-0.1.0.tar.gz.sha256.minisig"
+        })
+    );
+}
+
+#[test]
+fn a_pack_without_the_public_key_carries_no_signature_block() {
+    let sandbox = packed_sandbox("pack-unsigned");
+    let project = Project::new(&sandbox.root);
+    let schemas = Schemas::embedded().expect("the schemas must load");
+    let built = build(&project, &schemas);
+
+    assert!(built.manifest.get("signature").is_none());
+}
+
+#[test]
+fn an_incomplete_or_unknown_signature_block_fails_manifest_validation() {
+    let sandbox = packed_sandbox("pack-signature-invalid");
+    write_signing_key(&sandbox);
+    let project = Project::new(&sandbox.root);
+    let schemas = Schemas::embedded().expect("the schemas must load");
+    let built = build(&project, &schemas);
+
+    assert!(schemas.manifest.validate(&built.manifest).is_empty());
+
+    let mut incomplete = built.manifest.clone();
+    incomplete["signature"]
+        .as_object_mut()
+        .expect("the signature must be an object")
+        .remove("public_key");
+    assert!(
+        !schemas.manifest.validate(&incomplete).is_empty(),
+        "a signature block without every required field must fail validation"
+    );
+
+    let mut unknown = built.manifest.clone();
+    unknown["signature"]["unexpected"] = serde_json::json!("extra");
+    assert!(
+        !schemas.manifest.validate(&unknown).is_empty(),
+        "a signature block with an unknown key must fail validation"
+    );
+}
+
+#[test]
+fn a_signed_pack_is_still_deterministic() {
+    let sandbox = packed_sandbox("pack-signature-deterministic");
+    write_signing_key(&sandbox);
+    let project = Project::new(&sandbox.root);
+    let schemas = Schemas::embedded().expect("the schemas must load");
+
+    let first = build(&project, &schemas);
+    let second = build(&project, &schemas);
+
+    assert_eq!(
+        first.bytes, second.bytes,
+        "the same input must give the same bytes, signature block included"
+    );
+    assert_eq!(first.manifest["signature"], second.manifest["signature"]);
+    let signature = first.manifest["signature"]
+        .as_object()
+        .expect("the signature must be an object");
+    assert_eq!(signature.len(), 5);
+    // The block is static: no timestamp or other per-build value is written
+    // into the manifest (provenance timestamps live in SIGNATURE.json, one
+    // release artifact among others, never inside the pack).
+    assert!(signature.get("signed_at").is_none());
+    assert!(signature.get("timestamp").is_none());
 }

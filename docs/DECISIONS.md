@@ -39,9 +39,13 @@ listed at the end and is *not* taken here.
    testium already declares it, so the sync copies it instead of dropping it.
    The pack asks for a category of either edition while testium asks for both,
    so a rule that has to load in testium still declares both; the sync copies
-   what testium declares. The rule schema is `1.1.0` and
+   what testium declares. The rule schema is `1.2.0` and
    `target_schema_version` moves with it: a pack whose rules carry a field the
    published `1.0.0` schema does not accept cannot claim that schema.
+   Schema `1.2.0` also adds the optional manifest `signature` block (see
+   [`FORMAT.md`](FORMAT.md)): the builder emits it when
+   `keys/testium-db.pub` exists in the repository root, and the schema
+   requires its five fields and rejects unknown keys when it is present.
 
 ## Tools
 
@@ -102,15 +106,23 @@ listed at the end and is *not* taken here.
    contributions arrive as pull requests, and each published pack version is a
    GitHub Release asset. The local checkout keeps `origin` pointing at that
    repository.
-3. **Packs are signed with minisign.** The release signs the checksum file:
-   `testium-db-<version>.tar.gz.sha256` produces
-   `testium-db-<version>.tar.gz.sha256.minisig`. A consumer verifies the
-   signature with the public key at `keys/testium-db.pub` before checking the
-   SHA-256 of the tarball. The private key is offline with the maintainer and
-   never enters the repository, a CI variable or an artifact. The key has not
-   been provisioned yet; the release steps in
-   [`RELEASES.md`](RELEASES.md) fail closed when the key or secret is missing,
-   and releases made before provisioning are marked unsigned.
+3. **Packs are signed with minisign, by the release workflow.** The key has
+   been generated: the public key is committed at `keys/testium-db.pub`
+   (fingerprint `DEC3EB8CC2763363`), and the private key lives only as the
+   `MINISIGN_SECRET_KEY` GitHub Actions secret of the
+   `alfonsodg/testium-db` repository — not in the repository, not on a
+   maintainer machine and never in an artifact. Pushing a tag `v<version>`
+   triggers `.github/workflows/release.yml`, the only provenance of a
+   signature: it checks the tag against `catalogue.json`, runs the catalogue
+   checks, builds the pack twice and compares the bytes, writes the secret
+   to a temporary file with `install -m 600`, signs the checksum file
+   (`testium-db-<version>.tar.gz.sha256` produces
+   `testium-db-<version>.tar.gz.sha256.minisig`), verifies the signature
+   with the committed public key, shreds/removes the temporary file, writes
+   the `SIGNATURE.json` provenance next to the assets and creates the
+   GitHub Release. A consumer verifies the signature with
+   `keys/testium-db.pub` before checking the SHA-256 of the tarball. See
+   [`RELEASES.md`](RELEASES.md).
 4. **One pack may mix the allowed licences.** Splitting per licence would
    multiply versions and break the single `latest.json` pointer. The manifest
    carries `licences`, a sorted list of the unique SPDX identifiers used by
